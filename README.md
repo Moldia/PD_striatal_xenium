@@ -55,4 +55,4 @@ This project can be divided in three major parts:
   - Cell-cell communication
   - Sample composition
  
-![Schematic plan]()
+![Project plan](https://github.com/Moldia/PD_striatal_xenium/blob/main/Doc/Project_plan_schematic.jpg)
