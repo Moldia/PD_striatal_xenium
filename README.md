@@ -1,5 +1,9 @@
 # Background
-- There are 48 samples on 16 slides (16 * 3) 
+- There are 48 samples on 16 slides (16 * 3)
+    - 24 PD (8 F, 16 M)  
+    - 24 Control (12 F, 12 M)  
+    - Two cohorts (6 NIH, 42 Harvad)  
+    - Age (58 - >90); two samples 25 years-old  
 - Human brain panel + 100 custom genes (~300 genes)
 - Consists of three sub-projects:
 
