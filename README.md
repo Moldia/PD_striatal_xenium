@@ -51,7 +51,7 @@ During the meeting led by @sergiomarco25, two tracks were discussed:
 
 ## Project specific workflow  
 This project can be divided in three major parts:
-- Converting the data to SpatialData
+- Converting the anndata to SpatialData
 - Preprocessing:
   - Identifying cell populations; Here this can be divided into: i) overall analysis ii) oligo analysis
 - Detailed downstream analysis consisting of:
