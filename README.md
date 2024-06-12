@@ -44,9 +44,10 @@ During the meeting led by @sergiomarco25, two tracks were discussed:
 - Building pipeliens and ecosystem
 
 ## Building pipelines and ecosystem 
-This can be synchronized with project specific analysis. One of the priority here is to use [SpatialData](https://pypi.org/project/spatialdata/).  Also we will use the current repos, instead of reinventing the wheels.
-In terms of common analysis environment, [spatial2022](https://github.com/NBISweden/workshop-spatial/blob/main/labs/environment_spatial2022.yml) conda environment built for [Spatial Omics course](https://uppsala.instructure.com/courses/58516/pages/schedule), can be used. 
-One suggestion here is to convert this repo to a template to be used for future projects with the same data type.  
+- This can be synchronized with project specific analysis.  
+- One of the priority here is to use [SpatialData](https://pypi.org/project/spatialdata/).   
+- In terms of common analysis environment, [spatial2022](https://github.com/NBISweden/workshop-spatial/blob/main/labs/environment_spatial2022.yml) conda environment built for [Spatial Omics course](https://uppsala.instructure.com/courses/58516/pages/schedule), can be used.   
+- One suggestion here is to convert this repo to a template to be used for future projects with the same data type.  
 
 ## Project specific workflow  
 This project can be divided in three major parts:
