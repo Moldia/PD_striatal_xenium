@@ -15,11 +15,11 @@
 - Differential expression analysis between regions (healthy vs disease). 
 - Data sharing (Local server/Storage_three). 
 -  Important factors to take into account:    
-            - Density of RNA is a bit scattered. 
-            - There are floating RNA; coming from cell projecting   
-            - Time of the diagnosis and sample collection. 
-            - Cell segmentation with Xenium workflow seems to be fine. In addition segmentation free approach(es) can be tested.  
-            - Postmortem index. 
+            - Density of RNA is a bit scattered.   
+            - There are floating RNA; coming from cell projecting.     
+            - Time of the diagnosis and sample collection.   
+            - Cell segmentation with Xenium workflow seems to be fine. In addition segmentation free approach(es) can be tested.   
+            - Postmortem index.   
             - Meta-data is required to annotate the samples or use as co-factor(s) in the data analysis. 
 
 **Project 3: Changes in oligos**
