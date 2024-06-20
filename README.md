@@ -61,3 +61,15 @@ This project can be divided in three major parts:
   - Sample composition
  
 ![Project plan](https://github.com/Moldia/PD_striatal_xenium/blob/main/Doc/Project_plan_schematic.jpg)
+
+
+## Update 200624
+- Maria- has done cell type clustering and annotation -> to be done (interneuron subclassification)
+- Domain annotation -> Maria is done with Banksy on individual samples, Nima is checking p2r (& Christophe)
+- Metadata is very variable. A lot of diseases (Cardiovascular disease, alzheimer disease...)
+PLAN
+- Maria transfer data to Nima. 
+- Finalize annotation (Sergio)
+- Maria finnishes Banksy domain identification -> Annotation
+- Nima tries points2region
+- AFTER: We will generate pairwise Nhood enrichment
