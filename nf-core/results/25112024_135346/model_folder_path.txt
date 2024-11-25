@@ -1,0 +1,1 @@
+/home/nima/nf-core_pipelines/NicheCompass/nf-core/intermediate/25112024_135346/model

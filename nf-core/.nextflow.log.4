@@ -1,0 +1,93 @@
+Nov-25 13:45:36.234 [main] DEBUG nextflow.cli.Launcher - $> nextflow run main.nf -profile test --samplesheet test_samplesheet.csv -dump-channels
+Nov-25 13:45:36.347 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 24.04.4
+Nov-25 13:45:36.367 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home/nima/.nextflow/plugins; core-plugins: nf-amazon@2.5.3,nf-azure@1.6.1,nf-cloudcache@0.4.1,nf-codecommit@0.2.1,nf-console@1.1.3,nf-ga4gh@1.3.0,nf-google@1.13.2-patch1,nf-tower@1.9.1,nf-wave@1.4.2-patch1
+Nov-25 13:45:36.377 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Nov-25 13:45:36.378 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Nov-25 13:45:36.381 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.12.0 in 'deployment' mode
+Nov-25 13:45:36.391 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+Nov-25 13:45:36.408 [main] DEBUG nextflow.config.ConfigBuilder - Found config local: /home/nima/nf-core_pipelines/NicheCompass/nf-core/nextflow.config
+Nov-25 13:45:36.410 [main] DEBUG nextflow.config.ConfigBuilder - Parsing config file: /home/nima/nf-core_pipelines/NicheCompass/nf-core/nextflow.config
+Nov-25 13:45:36.430 [main] DEBUG n.secret.LocalSecretsProvider - Secrets store: /home/nima/.nextflow/secrets/store.json
+Nov-25 13:45:36.433 [main] DEBUG nextflow.secret.SecretsLoader - Discovered secrets providers: [nextflow.secret.LocalSecretsProvider@1813f3e9] - activable => nextflow.secret.LocalSecretsProvider@1813f3e9
+Nov-25 13:45:36.443 [main] DEBUG nextflow.config.ConfigBuilder - Applying config profile: `test`
+Nov-25 13:45:36.974 [main] DEBUG nextflow.config.ConfigBuilder - Available config profiles: [test]
+Nov-25 13:45:37.001 [main] DEBUG nextflow.cli.CmdRun - Applied DSL=2 by global default
+Nov-25 13:45:37.015 [main] DEBUG nextflow.cli.CmdRun - Launching `main.nf` [ecstatic_montalcini] DSL2 - revision: 8886d44bb3
+Nov-25 13:45:37.016 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins default=[]
+Nov-25 13:45:37.017 [main] DEBUG nextflow.plugin.PluginsFacade - Plugins resolved requirement=[]
+Nov-25 13:45:37.071 [main] DEBUG nextflow.Session - Session UUID: b5c15314-ae4d-4427-8efd-7a1547a729d1
+Nov-25 13:45:37.071 [main] DEBUG nextflow.Session - Run name: ecstatic_montalcini
+Nov-25 13:45:37.071 [main] DEBUG nextflow.Session - Executor pool size: 48
+Nov-25 13:45:37.080 [main] DEBUG nextflow.file.FilePorter - File porter settings maxRetries=3; maxTransfers=50; pollTimeout=null
+Nov-25 13:45:37.086 [main] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'FileTransfer' minSize=10; maxSize=144; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
+Nov-25 13:45:37.111 [main] DEBUG nextflow.cli.CmdRun - 
+  Version: 24.04.4 build 5917
+  Created: 01-08-2024 07:05 UTC (09:05 CEST)
+  System: Linux 6.5.0-1027-oem
+  Runtime: Groovy 4.0.21 on OpenJDK 64-Bit Server VM 11.0.25+9-post-Ubuntu-1ubuntu122.04
+  Encoding: UTF-8 (UTF-8)
+  Process: 89257@Hulk [130.237.251.95]
+  CPUs: 48 - Mem: 251.3 GB (130 GB) - Swap: 32 GB (12.9 GB)
+Nov-25 13:45:37.128 [main] DEBUG nextflow.Session - Work-dir: /home/nima/nf-core_pipelines/NicheCompass/nf-core/work [ext2/ext3]
+Nov-25 13:45:37.156 [main] DEBUG nextflow.executor.ExecutorFactory - Extension executors providers=[]
+Nov-25 13:45:37.167 [main] DEBUG nextflow.Session - Observer factory: DefaultObserverFactory
+Nov-25 13:45:37.204 [main] DEBUG nextflow.cache.CacheFactory - Using Nextflow cache factory: nextflow.cache.DefaultCacheFactory
+Nov-25 13:45:37.214 [main] DEBUG nextflow.util.CustomThreadPool - Creating default thread pool > poolSize: 49; maxThreads: 1000
+Nov-25 13:45:37.273 [main] DEBUG nextflow.Session - Session start
+Nov-25 13:45:37.428 [main] DEBUG nextflow.script.ScriptRunner - > Launching execution
+Nov-25 13:45:37.710 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:CHECK_SAMPLESHEET` matches process CHECK_SAMPLESHEET
+Nov-25 13:45:37.720 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-25 13:45:37.721 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-25 13:45:37.728 [main] DEBUG nextflow.executor.Executor - [warm up] executor > local
+Nov-25 13:45:37.733 [main] DEBUG n.processor.LocalPollingMonitor - Creating local task monitor for executor 'local' > cpus=48; memory=251.3 GB; capacity=48; pollInterval=100ms; dumpInterval=5m
+Nov-25 13:45:37.736 [main] DEBUG n.processor.TaskPollingMonitor - >>> barrier register (monitor: local)
+Nov-25 13:45:37.794 [main] DEBUG nextflow.script.ProcessConfig - Config settings `withName:NICHE_COMPASS` matches process NICHE_COMPASS
+Nov-25 13:45:37.796 [main] DEBUG nextflow.executor.ExecutorFactory - << taskConfig executor: null
+Nov-25 13:45:37.796 [main] DEBUG nextflow.executor.ExecutorFactory - >> processorType: 'local'
+Nov-25 13:45:37.809 [main] DEBUG nextflow.Session - Workflow process names [dsl2]: NICHE_COMPASS, CHECK_SAMPLESHEET
+Nov-25 13:45:37.810 [main] DEBUG nextflow.Session - Igniting dataflow network (3)
+Nov-25 13:45:37.817 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > CHECK_SAMPLESHEET
+Nov-25 13:45:37.818 [main] DEBUG nextflow.processor.TaskProcessor - Starting process > NICHE_COMPASS
+Nov-25 13:45:37.821 [main] DEBUG nextflow.script.ScriptRunner - Parsed script files:
+  Script_182342c3bc7c3cd7: /home/nima/nf-core_pipelines/NicheCompass/nf-core/main.nf
+  Script_87ff9af26647faa3: /home/nima/nf-core_pipelines/NicheCompass/nf-core/./modules/local/niche_compass.nf
+  Script_da30dd0facb1de65: /home/nima/nf-core_pipelines/NicheCompass/nf-core/./modules/local/check_samplesheet.nf
+Nov-25 13:45:37.821 [main] DEBUG nextflow.script.ScriptRunner - > Awaiting termination 
+Nov-25 13:45:37.821 [main] DEBUG nextflow.Session - Session await
+Nov-25 13:45:38.002 [Task submitter] DEBUG n.executor.local.LocalTaskHandler - Launch cmd line: /bin/bash -ue .command.run
+Nov-25 13:45:38.005 [Task submitter] INFO  nextflow.Session - [60/c62d95] Submitted process > CHECK_SAMPLESHEET (1)
+Nov-25 13:45:38.044 [Task monitor] DEBUG n.processor.TaskPollingMonitor - Task completed > TaskHandler[id: 1; name: CHECK_SAMPLESHEET (1); status: COMPLETED; exit: 127; error: -; workDir: /home/nima/nf-core_pipelines/NicheCompass/nf-core/work/60/c62d959235447c41e5d7e77f973cdc]
+Nov-25 13:45:38.045 [Task monitor] DEBUG nextflow.util.ThreadPoolBuilder - Creating thread pool 'TaskFinalizer' minSize=10; maxSize=144; workQueue=LinkedBlockingQueue[10000]; allowCoreThreadTimeout=false
+Nov-25 13:45:38.052 [TaskFinalizer-1] DEBUG nextflow.processor.TaskProcessor - Handling unexpected condition for
+  task: name=CHECK_SAMPLESHEET (1); work-dir=/home/nima/nf-core_pipelines/NicheCompass/nf-core/work/60/c62d959235447c41e5d7e77f973cdc
+  error [nextflow.exception.ProcessFailedException]: Process `CHECK_SAMPLESHEET (1)` terminated with an error exit status (127)
+Nov-25 13:45:38.066 [TaskFinalizer-1] ERROR nextflow.processor.TaskProcessor - Error executing process > 'CHECK_SAMPLESHEET (1)'
+
+Caused by:
+  Process `CHECK_SAMPLESHEET (1)` terminated with an error exit status (127)
+
+
+Command executed:
+
+  check_samples.py --samplesheet test_samplesheet.csv --output validated_samplesheet.csv
+
+Command exit status:
+  127
+
+Command output:
+  (empty)
+
+Command error:
+  /usr/bin/env: ‘python’: No such file or directory
+
+Work dir:
+  /home/nima/nf-core_pipelines/NicheCompass/nf-core/work/60/c62d959235447c41e5d7e77f973cdc
+
+Tip: when you have fixed the problem you can continue the execution adding the option `-resume` to the run command line
+Nov-25 13:45:38.076 [main] DEBUG nextflow.Session - Session await > all processes finished
+Nov-25 13:45:38.077 [TaskFinalizer-1] DEBUG nextflow.Session - Session aborted -- Cause: Process `CHECK_SAMPLESHEET (1)` terminated with an error exit status (127)
+Nov-25 13:45:38.097 [main] DEBUG nextflow.Session - Session await > all barriers passed
+Nov-25 13:45:38.099 [Task monitor] DEBUG n.processor.TaskPollingMonitor - <<< barrier arrives (monitor: local) - terminating tasks monitor poll loop
+Nov-25 13:45:38.106 [main] DEBUG n.trace.WorkflowStatsObserver - Workflow completed > WorkflowStats[succeededCount=0; failedCount=1; ignoredCount=0; cachedCount=0; pendingCount=0; submittedCount=0; runningCount=0; retriesCount=0; abortedCount=0; succeedDuration=0ms; failedDuration=19ms; cachedDuration=0ms;loadCpus=0; loadMemory=0; peakRunning=1; peakCpus=1; peakMemory=512 MB; ]
+Nov-25 13:45:38.283 [main] DEBUG nextflow.cache.CacheDB - Closing CacheDB done
+Nov-25 13:45:38.298 [main] DEBUG nextflow.script.ScriptRunner - > Execution complete -- Goodbye
