@@ -28,6 +28,10 @@ from nichecompass.utils import (add_gps_from_gp_dict_to_adata,
                                 extract_gp_dict_from_omnipath_lr_interactions,
                                 filter_and_combine_gp_dict_gps_v2,
                                 generate_enriched_gp_info_plots)
+
+
+ 
+
 # AnnData keys
 counts_key = "counts"
 adj_key = "spatial_connectivities"
@@ -47,10 +51,34 @@ cat_covariates_no_edges = [True]
 differential_gp_test_results_key = 'nichecompass_differential_gp_test_results'
 
 
-def prepare_folders(base_path, data_path, tempDir, species, samplesheet):
+def load_samplesheet(samplesheet):
     if not samplesheet or not os.path.exists(samplesheet):
         print("Error: samplesheet is missing or does not exist. Please provide a valid CSV file with path information.")
         sys.exit(1)
+    else:
+        print(f"Samplesheet found at: {samplesheet}")
+        return samplesheet
+
+def prepare_folders(base_path, data_path, tempDir, species):
+    """
+    Prepares the necessary folder structure for the project.
+    This function creates the base, data, and temporary directories if they do not exist.
+    It also sets up specific subdirectories for gene annotations, gene programs, artifacts,
+    models, and figures. The function ensures that all paths are absolute and checks for
+    the existence of the samplesheet.
+    Parameters:
+    base_path (str): The base directory path.
+    data_path (str): The data directory path.
+    tempDir (str): The temporary directory path.
+    species (str): The species identifier used for naming specific files.
+    samplesheet (str): The path to the samplesheet CSV file.
+    Returns:
+    tuple: A tuple containing the paths to the figure folder and model folder.
+    Raises:
+    SystemExit: If the samplesheet is missing or does not exist, or if there is an error
+                creating the base directory.
+    """
+
     
     # Use absolute paths
     base_path = os.path.abspath(base_path)
@@ -99,22 +127,62 @@ def prepare_folders(base_path, data_path, tempDir, species, samplesheet):
     os.makedirs(figure_folder_path, exist_ok=True)
     os.makedirs(model_folder_path, exist_ok=True)
     
-
-    # Print paths for confirmation
-#    print(f"Gene annotation folder: {ga_data_folder_path}")
-#    print(f"Gene programs folder: {gp_data_folder_path}")
-#    print(f"Artifacts folder: {artifacts_folder_path}")
-#    print(f"Model folder: {model_folder_path}")
-#    print(f"Figures folder: {figure_folder_path}")
-
-#    print(f"figure_folder_path : {figure_folder_path}")
-#    print(f"model_folder_path  : {model_folder_path}")
-
     print(f"Figure folder path: {figure_folder_path}")
     print(f"Model folder path: {model_folder_path}")
 
     return figure_folder_path, model_folder_path
 
+def load_anndata(samplesheet_path):
+    valid_files_cntr = 0
+    missing_files_cntr = 0
+    missing_files = []
+    valid_files = []
+    
+    samples = pd.read_csv(samplesheet_path)
+    for fl in range(samples.shape[0]):
+        file_path = os.path.join(data_path, samples['adata_path'][fl])
+        if os.path.exists(file_path):
+            valid_files_cntr = valid_files_cntr + 1
+            valid_files.append(file_path)
+        else:
+            missing_files_cntr = missing_files_cntr + 1
+            missing_files.append(samples['adata_path'][fl])
+    if missing_files_cntr > 0:
+        print(f'There are {valid_files_cntr} / {samples.shape[0]} files exist. Please check the following samples and rerun.\n {missing_files}')
+    else:
+        print(f'All {valid_files_cntr} / {samples.shape[0]} files exist')
+
+    for batch in valid_files:
+        print(f"Loading batch {batch}...")
+
+        adata_batch = sc.read_h5ad(batch)
+        print("Computing spatial neighborhood graph...\n")
+        # Compute (separate) spatial neighborhood graphs
+        sq.gr.spatial_neighbors(adata_batch,
+                                coord_type="generic",
+                                spatial_key=spatial_key,
+                                n_neighs=n_neighbors)
+        
+        # Make adjacency matrix symmetric
+        adata_batch.obsp[adj_key] = (
+            adata_batch.obsp[adj_key].maximum(
+                adata_batch.obsp[adj_key].T))
+        adata_batch_list.append(adata_batch)
+    adata = ad.concat(adata_batch_list, join="inner")
+    sc.write(os.path.join(model_folder_path, "adata_merged.h5ad"), adata)
+    return adata
+
+# Separate the data preparation and analysis steps:
+    # [x] samplesheet
+    # [x] folder preparation
+    # [] loading the anndata objects
+    # [] Combine spatial neighborhood graphs as disconnected components
+    # [] Extract gene programs from gene-gene interaction networks
+    # [] Filter and combine gene programs
+    # [] Train the NicheCompass model
+    # [] Analyze the trained model
+    # [] Visualize the results
+    # [] Save the results
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Prepare necessary folders for NicheCompass analysis.")
@@ -162,9 +230,14 @@ if __name__ == "__main__":
         base_path=args.base_path,
         data_path=args.data_path,
         tempDir=args.tempDir,
-        species=args.species,
-        samplesheet=args.samplesheet
+        species=args.species
     )
+
+    samplesheet_path = load_samplesheet(args.samplesheet)
+    adata = load_anndata(samplesheet_path)
+    print(f"adata is saved in {model_folder_path}")
+
+
 
     # Write the paths to files
     with open('figure_folder_path.txt', 'w') as f:
@@ -175,3 +248,4 @@ if __name__ == "__main__":
     # Print the paths for confirmation
     print(f"Figure folder path written to: figure_folder_path.txt")
     print(f"Model folder path written to: model_folder_path.txt")
+
