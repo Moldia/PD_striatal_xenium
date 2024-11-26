@@ -173,12 +173,60 @@ def load_anndata(samplesheet_path, data_path, spatial_key, n_neighbors, adj_key,
     
     adata = ad.concat(adata_batch_list, join="inner")
     sc.write(os.path.join(model_folder_path, "adata_merged.h5ad"), adata)
+    return adata, adata_batch_list
+
+def combine_spatial_neighborhood_graphs(adata, adata_batch_list)):
+    """
+    Combine spatial neighborhood graphs as disconnected components.
+    
+    Parameters:
+    adata (AnnData): The combined AnnData object.
+    adata_batch_list (list): List of AnnData objects.
+    adj_key has default value set in the global variable.
+
+    Returns:
+    AnnData: The input AnnData object with updated obsp[adj_key].
+    """
+    batch_connectivities = []
+    len_before_batch = 0
+    
+    for i in range(len(adata_batch_list)):
+        if i == 0:  # first batch
+            after_batch_connectivities_extension = sp.csr_matrix(
+                (adata_batch_list[0].shape[0],
+                (adata.shape[0] - adata_batch_list[0].shape[0])))
+            batch_connectivities.append(sp.hstack(
+                (adata_batch_list[0].obsp[adj_key],
+                after_batch_connectivities_extension)))
+        elif i == (len(adata_batch_list) - 1):  # last batch
+            before_batch_connectivities_extension = sp.csr_matrix(
+                (adata_batch_list[i].shape[0],
+                (adata.shape[0] - adata_batch_list[i].shape[0])))
+            batch_connectivities.append(sp.hstack(
+                (before_batch_connectivities_extension,
+                adata_batch_list[i].obsp[adj_key])))
+        else:  # middle batches
+            before_batch_connectivities_extension = sp.csr_matrix(
+                (adata_batch_list[i].shape[0], len_before_batch))
+            after_batch_connectivities_extension = sp.csr_matrix(
+                (adata_batch_list[i].shape[0],
+                (adata.shape[0] - adata_batch_list[i].shape[0] - len_before_batch)))
+            batch_connectivities.append(sp.hstack(
+                (before_batch_connectivities_extension,
+                adata_batch_list[i].obsp[adj_key],
+                after_batch_connectivities_extension)))
+        
+        len_before_batch += adata_batch_list[i].shape[0]
+    
+    adata.obsp[adj_key] = sp.vstack(batch_connectivities)
+    sc.write(os.path.join(model_folder_path, "adata_merged_spatial_neighbour_graph.h5ad"), adata)
     return adata
+
 
 # Separate the data preparation and analysis steps:
     # [x] samplesheet
     # [x] folder preparation
-    # [] loading the anndata objects
+    # [x] loading the anndata objects
     # [] Combine spatial neighborhood graphs as disconnected components
     # [] Extract gene programs from gene-gene interaction networks
     # [] Filter and combine gene programs
@@ -237,14 +285,15 @@ if __name__ == "__main__":
     )
 
     samplesheet_path = load_samplesheet(args.samplesheet)
-    adata = load_anndata(
+    adata, adata_batch_list = load_anndata(
         samplesheet_path=args.samplesheet,
         data_path=args.data_path,
         spatial_key=args.spatial_key,
         n_neighbors=args.n_neighbors,
         adj_key=adj_key,
         model_folder_path = model_folder_path)
-    print(f"adata is saved in {model_folder_path}")
+    print(f"adata is saved in {model_folder_path}
+          list of samples is {adata_batch_list}")
 
 
 
