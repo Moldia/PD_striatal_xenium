@@ -132,11 +132,12 @@ def prepare_folders(base_path, data_path, tempDir, species):
 
     return figure_folder_path, model_folder_path
 
-def load_anndata(samplesheet_path):
+def load_anndata(samplesheet_path, data_path, spatial_key, n_neighbors, adj_key, model_folder_path):
     valid_files_cntr = 0
     missing_files_cntr = 0
     missing_files = []
     valid_files = []
+    adata_batch_list = []
     
     samples = pd.read_csv(samplesheet_path)
     for fl in range(samples.shape[0]):
@@ -147,6 +148,7 @@ def load_anndata(samplesheet_path):
         else:
             missing_files_cntr = missing_files_cntr + 1
             missing_files.append(samples['adata_path'][fl])
+    
     if missing_files_cntr > 0:
         print(f'There are {valid_files_cntr} / {samples.shape[0]} files exist. Please check the following samples and rerun.\n {missing_files}')
     else:
@@ -168,6 +170,7 @@ def load_anndata(samplesheet_path):
             adata_batch.obsp[adj_key].maximum(
                 adata_batch.obsp[adj_key].T))
         adata_batch_list.append(adata_batch)
+    
     adata = ad.concat(adata_batch_list, join="inner")
     sc.write(os.path.join(model_folder_path, "adata_merged.h5ad"), adata)
     return adata
@@ -234,7 +237,13 @@ if __name__ == "__main__":
     )
 
     samplesheet_path = load_samplesheet(args.samplesheet)
-    adata = load_anndata(samplesheet_path)
+    adata = load_anndata(
+        samplesheet_path=args.samplesheet,
+        data_path=args.data_path,
+        spatial_key=args.spatial_key,
+        n_neighbors=args.n_neighbors,
+        adj_key=adj_key,
+        model_folder_path = model_folder_path)
     print(f"adata is saved in {model_folder_path}")
 
 
