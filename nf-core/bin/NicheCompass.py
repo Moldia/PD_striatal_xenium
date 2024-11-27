@@ -329,6 +329,8 @@ def process_gene_programs(
         max_source_genes_per_gp=max_source_genes_per_gp_val,
         max_target_genes_per_gp=max_target_genes_per_gp_val,
     )
+    sc.write(os.path.join(model_folder_path, "adata_merged_spatial_neighbour_graph_gps.h5ad"), adata)
+    return adata
 
 # Separate the data preparation and analysis steps:
     # [x] samplesheet
@@ -405,6 +407,22 @@ if __name__ == "__main__":
     print(f"Combined spatial neighborhood graphs as disconnected components...")
     adata = combine_spatial_neighborhood_graphs(adata, adata_batch_list)
     
+    print(f"Processing gene programs...")
+    adata = process_gene_programs(
+        species=args.species,
+        figure_folder_path=figure_folder_path,
+        omnipath_lr_network_file_path=omnipath_lr_network_file_path,
+        nichenet_lr_network_file_path=nichenet_lr_network_file_path,
+        nichenet_ligand_target_matrix_file_path=nichenet_ligand_target_matrix_file_path,
+        gene_orthologs_mapping_file_path=gene_orthologs_mapping_file_path,
+        mebocost_enzyme_sensor_interactions_folder_path=mebocost_enzyme_sensor_interactions_folder_path,
+        adata=adata,
+        gp_targets_mask_key=gp_targets_mask_key,
+        gp_targets_categories_mask_key=gp_targets_categories_mask_key,
+        gp_sources_mask_key=gp_sources_mask_key,
+        gp_sources_categories_mask_key=gp_sources_categories_mask_key,
+        gp_names_key=gp_names_key,
+    )
 
 
     # Write the paths to files
