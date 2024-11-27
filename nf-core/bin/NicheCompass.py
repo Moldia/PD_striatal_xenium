@@ -175,7 +175,7 @@ def load_anndata(samplesheet_path, data_path, spatial_key, n_neighbors, adj_key,
     sc.write(os.path.join(model_folder_path, "adata_merged.h5ad"), adata)
     return adata, adata_batch_list
 
-def combine_spatial_neighborhood_graphs(adata, adata_batch_list)):
+def combine_spatial_neighborhood_graphs(adata, adata_batch_list):
     """
     Combine spatial neighborhood graphs as disconnected components.
     
@@ -293,8 +293,7 @@ if __name__ == "__main__":
         n_neighbors=args.n_neighbors,
         adj_key=adj_key,
         model_folder_path = model_folder_path)
-    print(f"adata is saved in {model_folder_path}
-          list of samples is {adata_batch_list}")
+    print(f"adata is saved in {model_folder_path}\nlist of samples is {adata_batch_list}")
 
     print(f"Combined spatial neighborhood graphs as disconnected components...")
     adata = combine_spatial_neighborhood_graphs(adata, adata_batch_list)
