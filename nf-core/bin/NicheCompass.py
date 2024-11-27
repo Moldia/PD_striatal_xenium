@@ -335,6 +335,12 @@ def initialize_model(adata, use_cuda_if_available, adj_key,
     Returns:
     model: The initialized NicheCompass model.
     """
+    # Convert to list if passed as a single string
+    if isinstance(cat_covariates_keys, str):
+        cat_covariates_keys = [cat_covariates_keys]
+    if isinstance(cat_covariates_embeds_nums, str):
+        cat_covariates_embeds_nums = [int(cat_covariates_embeds_nums)]
+
     print('Initializing the model....')
     adata.X = sp.csr_matrix(adata.X)
 
