@@ -413,6 +413,142 @@ def train_model(model, latent_key, model_folder_path, n_epochs,
     print(f"Model saved in {model_folder_path}")
     return model
 
+def plot_batches_latent_physical_space(model, sample_key, cat_covariates_keys, 
+                                       batch_colors, figure_folder_path, 
+                                       spot_size, save_fig=True):
+    """
+    Plots batches in latent and physical space.
+
+
+    Parameters:
+    model: The trained NicheCompass model.
+    sample_key (str): Key for sample information in AnnData.
+    cat_covariates_keys (list): List of categorical covariates keys.
+    batch_colors (dict): Dictionary of batch colors.
+    figure_folder_path (str): Path to save the figure.
+    spot_size (int): Spot size for spatial plots.
+    save_fig (bool): Whether to save the figure.
+
+    Returns:
+    None
+    """
+    samples = model.adata.obs[sample_key].unique().tolist()
+    file_path = f"{figure_folder_path}/batches_latent_physical_space.png"
+    fig = plt.figure(figsize=(12, 14))
+    title = fig.suptitle(t="NicheCompass Batches in Latent and Physical Space",
+                         y=0.96, x=0.55, fontsize=20)
+    spec1 = gridspec.GridSpec(ncols=1, nrows=2, height_ratios=[3, 2])
+    spec2 = gridspec.GridSpec(ncols=len(samples), nrows=2, height_ratios=[3, 2])
+    axs = []
+    axs.append(fig.add_subplot(spec1[0]))
+    sc.pl.umap(adata=model.adata,
+               color=[cat_covariates_keys[0]],
+               palette=batch_colors,
+               title="Batches in Latent Space",
+               ax=axs[0],
+               show=False)
+    for idx, sample in enumerate(samples):
+        axs.append(fig.add_subplot(spec2[len(samples) + idx]))
+        sc.pl.spatial(adata=model.adata[model.adata.obs[sample_key] == sample],
+                      color=[cat_covariates_keys[0]],
+                      palette=batch_colors,
+                      spot_size=spot_size,
+                      title=f"Batches in Physical Space \n(Sample: {sample})",
+                      ax=axs[idx+1],
+                      show=False)
+
+    # Create shared legend
+    handles, labels = axs[0].get_legend_handles_labels()
+    lgd = fig.legend(handles, labels, loc="center left", bbox_to_anchor=(0.98, 0.5))
+    axs[0].get_legend().remove()
+
+    plt.subplots_adjust(wspace=0.2, hspace=0.25)
+    if save_fig:
+        fig.savefig(file_path, bbox_extra_artists=(lgd, title), bbox_inches="tight")
+
+def plot_niches_latent_physical_space(model, sample_key, latent_cluster_key, 
+                                      latent_cluster_colors, figure_folder_path, 
+                                      spot_size, latent_leiden_resolution, save_fig=True):
+    
+    """
+    Plots niches in latent and physical space.
+
+    Parameters:
+    model: The trained NicheCompass model.
+    sample_key (str): Key for sample information in AnnData.
+    latent_cluster_key (str): Key for latent cluster information in AnnData.
+    latent_cluster_colors (dict): Dictionary of latent cluster colors.
+    figure_folder_path (str): Path to save the figure.
+    spot_size (int): Spot size for spatial plots.
+    latent_leiden_resolution (float): Leiden resolution for latent clusters.
+    save_fig (bool): Whether to save the figure.
+
+    Returns:
+    None
+    """ 
+    samples = model.adata.obs[sample_key].unique().tolist()
+    file_path = f"{figure_folder_path}/res_{latent_leiden_resolution}_niches_latent_physical_space.png"
+    fig = plt.figure(figsize=(12, 14))
+    title = fig.suptitle(t="NicheCompass Niches in Latent and Physical Space",
+                         y=0.96, x=0.55, fontsize=20)
+    spec1 = gridspec.GridSpec(ncols=1, nrows=2, height_ratios=[3, 2])
+    spec2 = gridspec.GridSpec(ncols=len(samples), nrows=2, height_ratios=[3, 2])
+    axs = []
+    axs.append(fig.add_subplot(spec1[0]))
+    sc.pl.umap(adata=model.adata,
+               color=[latent_cluster_key],
+               palette=latent_cluster_colors,
+               title="Niches in Latent Space",
+               ax=axs[0],
+               show=False)
+    for idx, sample in enumerate(samples):
+        axs.append(fig.add_subplot(spec2[len(samples) + idx]))
+        sc.pl.spatial(adata=model.adata[model.adata.obs[sample_key] == sample],
+                      color=[latent_cluster_key],
+                      palette=latent_cluster_colors,
+                      spot_size=spot_size,
+                      title=f"(Sample: {sample})",
+                      ax=axs[idx+1],
+                      show=False)
+
+    # Create shared legend
+    handles, labels = axs[0].get_legend_handles_labels()
+    lgd = fig.legend(handles, labels, loc="center left", bbox_to_anchor=(0.98, 0.5))
+    axs[0].get_legend().remove()
+
+    plt.subplots_adjust(wspace=0.2, hspace=0.25)
+    if save_fig:
+        fig.savefig(file_path, bbox_extra_artists=(lgd, title), bbox_inches="tight")
+
+def plot_niche_composition(model, latent_cluster_key, cell_type_key, 
+                           figure_folder_path, latent_leiden_resolution, save_fig=True):
+    """
+    Plots the cell type composition of niches.
+    
+    Parameters:
+    model: The trained NicheCompass model.
+    latent_cluster_key (str): Key for latent cluster information in AnnData.
+    cell_type_key (str): Key for cell type information in AnnData.
+    figure_folder_path (str): Path to save the figure.
+    latent_leiden_resolution (float): Leiden resolution for latent clusters.
+    save_fig (bool): Whether to save the figure.
+    
+    Returns:
+    None
+    """
+
+    file_path = f"{figure_folder_path}/res_{latent_leiden_resolution}_niche_composition_cell_types.png"
+    df_counts = (model.adata.obs.groupby([latent_cluster_key, cell_type_key])
+                 .size().unstack())
+    df_counts.plot(kind="bar", stacked=True, figsize=(10, 10))
+    legend = plt.legend(bbox_to_anchor=(1, 1), loc="upper left", prop={'size': 10})
+    legend.set_title("Cell Type Annotations", prop={'size': 10})
+    plt.title("Cell Type Composition of Niches")
+    plt.xlabel("Niche")
+    plt.ylabel("Cell Counts")
+    if save_fig:
+        plt.savefig(file_path, bbox_extra_artists=(legend,), bbox_inches="tight")
+
 
 # Separate the data preparation and analysis steps:
     # [x] samplesheet
@@ -425,10 +561,10 @@ def train_model(model, latent_key, model_folder_path, n_epochs,
         # **** human_metabolite_enzymes.tsv file in following path:
         # **** /Users/username/nf-core/test_NicheCompass/data/gene_programs/metabolite_enzyme_sensor_gps/human_metabolite_enzymes.tsv
         # **** I have to manually create the folder and copy from ~/PD_NicheCompass/data/gene_programs/metabolite_enzyme_sensor_gps/human_metabolite_enzymes.tsv
-    # [] Train the NicheCompass model
-    # [] Analyze the trained model
-    # [] Visualize the results
-    # [] Save the results
+    # [x] Train the NicheCompass model
+    # [x] Analyze the trained model
+    # [x] Visualize the results
+    # [x] Save the results
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Prepare necessary folders for NicheCompass analysis.")
@@ -548,3 +684,36 @@ if __name__ == "__main__":
         n_sampled_neighbors=args.n_sampled_neighbors,
         use_cuda_if_available=args.use_cuda_if_available,
     )
+    
+    # Plot batches in latent and physical space
+    batch_colors = create_new_color_dict(adata=model.adata, cat_key=cat_covariates_keys[0])
+    plot_batches_latent_physical_space(
+        model=model,
+        sample_key=args.sample_key,
+        cat_covariates_keys=args.cat_covariates_keys,
+        batch_colors=batch_colors,
+        figure_folder_path=figure_folder_path,
+        spot_size=args.spot_size
+    )
+
+    # Plot niches in latent and physical space
+    latent_cluster_colors = create_new_color_dict(adata=model.adata, cat_key=latent_cluster_key)
+    plot_niches_latent_physical_space(
+        model=model,
+        sample_key=args.sample_key,
+        latent_cluster_key=latent_cluster_key,
+        latent_cluster_colors=latent_cluster_colors,
+        figure_folder_path=figure_folder_path,
+        spot_size=args.spot_size,
+        latent_leiden_resolution=args.latent_leiden_resolution
+    )
+
+    # Plot niche composition
+    plot_niche_composition(
+        model=model,
+        latent_cluster_key=latent_cluster_key,
+        cell_type_key=args.cell_type_key,
+        figure_folder_path=figure_folder_path,
+        latent_leiden_resolution=args.latent_leiden_resolution
+    )
+
