@@ -317,13 +317,108 @@ def process_gene_programs(
     sc.write(os.path.join(model_folder_path, "adata_merged_spatial_neighbour_graph_gps.h5ad"), adata)
     return adata
 
+def initialize_model(adata, use_cuda_if_available, adj_key, 
+                     cat_covariates_embeds_injection, cat_covariates_keys, 
+                     cat_covariates_no_edges, cat_covariates_embeds_nums, 
+                     gp_names_key, active_gp_names_key, gp_targets_mask_key, 
+                     gp_targets_categories_mask_key, gp_sources_mask_key, 
+                     gp_sources_categories_mask_key, latent_key, 
+                     conv_layer_encoder, active_gp_thresh_ratio):
+    """
+    Initializes the NicheCompass model.
+
+    Parameters:
+    adata (AnnData): The AnnData object.
+    use_cuda_if_available (bool): Whether to use CUDA if available.
+    Other parameters: Model initialization configurations.
+
+    Returns:
+    model: The initialized NicheCompass model.
+    """
+    print('Initializing the model....')
+    adata.X = sp.csr_matrix(adata.X)
+
+    # Device setup
+    device = torch.device("cuda" if use_cuda_if_available else "cpu")
+    print(device)
+
+    # Initialize the model
+    model = NicheCompass(
+        adata=adata,
+        counts_key=None,
+        adj_key=adj_key,
+        cat_covariates_embeds_injection=cat_covariates_embeds_injection,
+        cat_covariates_keys=cat_covariates_keys,
+        cat_covariates_no_edges=cat_covariates_no_edges,
+        cat_covariates_embeds_nums=cat_covariates_embeds_nums,
+        gp_names_key=gp_names_key,
+        active_gp_names_key=active_gp_names_key,
+        gp_targets_mask_key=gp_targets_mask_key,
+        gp_targets_categories_mask_key=gp_targets_categories_mask_key,
+        gp_sources_mask_key=gp_sources_mask_key,
+        gp_sources_categories_mask_key=gp_sources_categories_mask_key,
+        latent_key=latent_key,
+        conv_layer_encoder=conv_layer_encoder,
+        active_gp_thresh_ratio=active_gp_thresh_ratio,
+    )  
+
+    return model
+
+def train_model(model, latent_key, model_folder_path, n_epochs, 
+                n_epochs_all_gps, lr, lambda_edge_recon, 
+                lambda_gene_expr_recon, lambda_l1_masked, 
+                edge_batch_size, n_sampled_neighbors, use_cuda_if_available):
+    """
+    Trains the NicheCompass model.
+
+    Parameters:
+    model: The NicheCompass model to be trained.
+    latent_key (str): Key for latent representation in AnnData.
+    model_folder_path (str): Path to save the trained model.
+    Other parameters: Training configurations.
+
+    Returns:
+    None
+    """
+    print('Training the model....')
+
+    # Train the model
+    model.train(
+        n_epochs=n_epochs,
+        n_epochs_all_gps=n_epochs_all_gps,
+        lr=lr,
+        lambda_edge_recon=lambda_edge_recon,
+        lambda_gene_expr_recon=lambda_gene_expr_recon,
+        lambda_l1_masked=lambda_l1_masked,
+        edge_batch_size=edge_batch_size,
+        n_sampled_neighbors=n_sampled_neighbors,
+        use_cuda_if_available=use_cuda_if_available,
+        verbose=False,
+    )
+
+    # Compute latent neighbor graph
+    sc.pp.neighbors(model.adata, use_rep=latent_key, key_added=latent_key)
+
+    # Compute UMAP embedding
+    sc.tl.umap(model.adata, neighbors_key=latent_key)
+
+    # Save the trained model
+    model.save(dir_path=model_folder_path, overwrite=True, save_adata=True, adata_file_name="adata.h5ad")
+    print(f"Model saved in {model_folder_path}")
+    return model
+
+
 # Separate the data preparation and analysis steps:
     # [x] samplesheet
     # [x] folder preparation
     # [x] loading the anndata objects
     # [x] Combine spatial neighborhood graphs as disconnected components
-    # [] Extract gene programs from gene-gene interaction networks
-    # [] Filter and combine gene programs
+    # [x] Extract gene programs from gene-gene interaction networks
+    # [x] Filter and combine gene programs
+        # **** Note that for filtering I encountered an issue that the script was not able to create 
+        # **** human_metabolite_enzymes.tsv file in following path:
+        # **** /Users/username/nf-core/test_NicheCompass/data/gene_programs/metabolite_enzyme_sensor_gps/human_metabolite_enzymes.tsv
+        # **** I have to manually create the folder and copy from ~/PD_NicheCompass/data/gene_programs/metabolite_enzyme_sensor_gps/human_metabolite_enzymes.tsv
     # [] Train the NicheCompass model
     # [] Analyze the trained model
     # [] Visualize the results
@@ -412,13 +507,38 @@ if __name__ == "__main__":
     )
 
 
-    # Write the paths to files
-    with open('figure_folder_path.txt', 'w') as f:
-        f.write(figure_folder_path)
-    with open('model_folder_path.txt', 'w') as f:
-        f.write(model_folder_path)
-        
-    # Print the paths for confirmation
-    print(f"Figure folder path written to: figure_folder_path.txt")
-    print(f"Model folder path written to: model_folder_path.txt")
+    # Initialize the model
+    model = initialize_model(
+        adata=adata,
+        use_cuda_if_available=args.use_cuda_if_available,
+        adj_key=adj_key,
+        cat_covariates_embeds_injection=cat_covariates_embeds_injection,
+        cat_covariates_keys=args.cat_covariates_keys,
+        cat_covariates_no_edges=cat_covariates_no_edges,
+        cat_covariates_embeds_nums=args.cat_covariates_embeds_nums,
+        gp_names_key=gp_names_key,
+        active_gp_names_key=active_gp_names_key,
+        gp_targets_mask_key=gp_targets_mask_key,
+        gp_targets_categories_mask_key=gp_targets_categories_mask_key,
+        gp_sources_mask_key=gp_sources_mask_key,
+        gp_sources_categories_mask_key=gp_sources_categories_mask_key,
+        latent_key=latent_key,
+        conv_layer_encoder=args.conv_layer_encoder,
+        active_gp_thresh_ratio=args.active_gp_thresh_ratio,
+    )
 
+    # Train the model
+    model = train_model(
+        model=model,
+        latent_key=latent_key,
+        model_folder_path=model_folder_path,
+        n_epochs=args.n_epochs,
+        n_epochs_all_gps=args.n_epochs_all_gps,
+        lr=args.lr,
+        lambda_edge_recon=args.lambda_edge_recon,
+        lambda_gene_expr_recon=args.lambda_gene_expr_recon,
+        lambda_l1_masked=args.lambda_l1_masked,
+        edge_batch_size=args.edge_batch_size,
+        n_sampled_neighbors=args.n_sampled_neighbors,
+        use_cuda_if_available=args.use_cuda_if_available,
+    )
