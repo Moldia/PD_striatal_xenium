@@ -285,6 +285,7 @@ if __name__ == "__main__":
     )
 
     samplesheet_path = load_samplesheet(args.samplesheet)
+    print(f'Loding anndata objects from {samplesheet_path}...')
     adata, adata_batch_list = load_anndata(
         samplesheet_path=args.samplesheet,
         data_path=args.data_path,
@@ -295,6 +296,9 @@ if __name__ == "__main__":
     print(f"adata is saved in {model_folder_path}
           list of samples is {adata_batch_list}")
 
+    print(f"Combined spatial neighborhood graphs as disconnected components...")
+    adata = combine_spatial_neighborhood_graphs(adata, adata_batch_list)
+    
 
 
     # Write the paths to files
