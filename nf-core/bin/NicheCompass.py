@@ -43,6 +43,17 @@ gp_sources_mask_key = "nichecompass_gp_sources"
 gp_sources_categories_mask_key = "nichecompass_gp_sources_categories"
 latent_key = "nichecompass_latent"
 
+# gp extraction
+lrt_interactions_version = "v2"
+keep_target_genes_ratio_val=1.0
+max_n_target_genes_per_gp_val=250
+min_genes_per_gp_val=2
+min_source_genes_per_gp_val=1
+min_target_genes_per_gp_val=1
+max_genes_per_gp_val=None
+max_source_genes_per_gp_val=None
+max_target_genes_per_gp_val=None
+
 # Architecture
 cat_covariates_embeds_injection = ["gene_expr_decoder"]
 cat_covariates_no_edges = [True]
@@ -50,6 +61,11 @@ cat_covariates_no_edges = [True]
 # Analysis 
 differential_gp_test_results_key = 'nichecompass_differential_gp_test_results'
 
+
+def create_checkpoint(file_path):
+    """Create a checkpoint file to indicate the process has completed."""
+    with open(file_path, 'w') as f:
+        f.write("Completed")
 
 def load_samplesheet(samplesheet):
     if not samplesheet or not os.path.exists(samplesheet):
@@ -223,11 +239,102 @@ def combine_spatial_neighborhood_graphs(adata, adata_batch_list):
     return adata
 
 
+# Call the function to process gene programs
+    process_gene_programs(
+        species=args.species,
+        figure_folder_path=args.figure_folder_path,
+        omnipath_lr_network_file_path=args.omnipath_lr_network_file_path,
+        nichenet_lr_network_file_path=args.nichenet_lr_network_file_path,
+        nichenet_ligand_target_matrix_file_path=args.nichenet_ligand_target_matrix_file_path,
+        gene_orthologs_mapping_file_path=args.gene_orthologs_mapping_file_path,
+        mebocost_enzyme_sensor_interactions_folder_path=args.mebocost_enzyme_sensor_interactions_folder_path,
+        adata=adata,
+        gp_targets_mask_key=args.gp_targets_mask_key,
+        gp_targets_categories_mask_key=args.gp_targets_categories_mask_key,
+        gp_sources_mask_key=args.gp_sources_mask_key,
+        gp_sources_categories_mask_key=args.gp_sources_categories_mask_key,
+        gp_names_key=args.gp_names_key,
+    )
+
+def process_gene_programs(
+    species,
+    figure_folder_path,
+    omnipath_lr_network_file_path,
+    nichenet_lr_network_file_path,
+    nichenet_ligand_target_matrix_file_path,
+    gene_orthologs_mapping_file_path,
+    mebocost_enzyme_sensor_interactions_folder_path,
+    adata,
+    gp_targets_mask_key,
+    gp_targets_categories_mask_key,
+    gp_sources_mask_key,
+    gp_sources_categories_mask_key,
+    gp_names_key,
+):
+    """Processes and combines gene programs from OmniPath, NicheNet, and MEBOCOST."""
+    # Retrieve OmniPath GPs
+    print("Downloading OmniPath gene programs....")
+    omnipath_gp_dict = extract_gp_dict_from_omnipath_lr_interactions(
+        species=species,
+        load_from_disk=False,
+        save_to_disk=True,
+        lr_network_file_path=omnipath_lr_network_file_path,
+        gene_orthologs_mapping_file_path="",
+        plot_gp_gene_count_distributions=False,
+        gp_gene_count_distributions_save_path=f"{figure_folder_path}/omnipath_gp_gene_count_distributions.svg",
+    )
+
+    # Retrieve NicheNet GPs
+    print("Downloading NicheNet gene programs....")
+    nichenet_gp_dict = extract_gp_dict_from_nichenet_lrt_interactions(
+        species=species,
+        version=lrt_interactions_version,
+        keep_target_genes_ratio=keep_target_genes_ratio_val,
+        max_n_target_genes_per_gp=max_n_target_genes_per_gp_val,
+        load_from_disk=False,
+        save_to_disk=True,
+        lr_network_file_path=nichenet_lr_network_file_path,
+        ligand_target_matrix_file_path=nichenet_ligand_target_matrix_file_path,
+        gene_orthologs_mapping_file_path=gene_orthologs_mapping_file_path,
+        plot_gp_gene_count_distributions=False,
+    )
+
+    # Retrieve MEBOCOST GPs
+    print("Downloading Mebocost gene programs....")
+    mebocost_gp_dict = extract_gp_dict_from_mebocost_ms_interactions(
+        dir_path=mebocost_enzyme_sensor_interactions_folder_path,
+        species=species,
+        plot_gp_gene_count_distributions=False,
+    )
+
+    # Filter and combine GPs
+    print("Filtering and combining GPs...")
+    gp_dicts = [omnipath_gp_dict, nichenet_gp_dict, mebocost_gp_dict]
+    combined_gp_dict = filter_and_combine_gp_dict_gps_v2(gp_dicts, verbose=False)
+
+    # Add the GP dictionary as binary masks to the adata
+    print("Adding GP dictionary to AnnData object...")
+    add_gps_from_gp_dict_to_adata(
+        gp_dict=combined_gp_dict,
+        adata=adata,
+        gp_targets_mask_key=gp_targets_mask_key,
+        gp_targets_categories_mask_key=gp_targets_categories_mask_key,
+        gp_sources_mask_key=gp_sources_mask_key,
+        gp_sources_categories_mask_key=gp_sources_categories_mask_key,
+        gp_names_key=gp_names_key,
+        min_genes_per_gp=min_genes_per_gp_val
+        min_source_genes_per_gp=min_source_genes_per_gp_val,
+        min_target_genes_per_gp=min_target_genes_per_gp_val,
+        max_genes_per_gp=max_genes_per_gp_val,
+        max_source_genes_per_gp=max_source_genes_per_gp_val,
+        max_target_genes_per_gp=max_target_genes_per_gp_val,
+    )
+
 # Separate the data preparation and analysis steps:
     # [x] samplesheet
     # [x] folder preparation
     # [x] loading the anndata objects
-    # [] Combine spatial neighborhood graphs as disconnected components
+    # [x] Combine spatial neighborhood graphs as disconnected components
     # [] Extract gene programs from gene-gene interaction networks
     # [] Filter and combine gene programs
     # [] Train the NicheCompass model
