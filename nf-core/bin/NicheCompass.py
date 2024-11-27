@@ -242,18 +242,18 @@ def combine_spatial_neighborhood_graphs(adata, adata_batch_list):
 # Call the function to process gene programs
     process_gene_programs(
         species=args.species,
-        figure_folder_path=args.figure_folder_path,
-        omnipath_lr_network_file_path=args.omnipath_lr_network_file_path,
-        nichenet_lr_network_file_path=args.nichenet_lr_network_file_path,
-        nichenet_ligand_target_matrix_file_path=args.nichenet_ligand_target_matrix_file_path,
-        gene_orthologs_mapping_file_path=args.gene_orthologs_mapping_file_path,
-        mebocost_enzyme_sensor_interactions_folder_path=args.mebocost_enzyme_sensor_interactions_folder_path,
+        figure_folder_path=figure_folder_path,
+        omnipath_lr_network_file_path=omnipath_lr_network_file_path,
+        nichenet_lr_network_file_path=nichenet_lr_network_file_path,
+        nichenet_ligand_target_matrix_file_path=nichenet_ligand_target_matrix_file_path,
+        gene_orthologs_mapping_file_path=gene_orthologs_mapping_file_path,
+        mebocost_enzyme_sensor_interactions_folder_path=mebocost_enzyme_sensor_interactions_folder_path,
         adata=adata,
-        gp_targets_mask_key=args.gp_targets_mask_key,
-        gp_targets_categories_mask_key=args.gp_targets_categories_mask_key,
-        gp_sources_mask_key=args.gp_sources_mask_key,
-        gp_sources_categories_mask_key=args.gp_sources_categories_mask_key,
-        gp_names_key=args.gp_names_key,
+        gp_targets_mask_key=gp_targets_mask_key,
+        gp_targets_categories_mask_key=gp_targets_categories_mask_key,
+        gp_sources_mask_key=gp_sources_mask_key,
+        gp_sources_categories_mask_key=gp_sources_categories_mask_key,
+        gp_names_key=gp_names_key,
     )
 
 def process_gene_programs(
