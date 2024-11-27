@@ -322,7 +322,7 @@ def process_gene_programs(
         gp_sources_mask_key=gp_sources_mask_key,
         gp_sources_categories_mask_key=gp_sources_categories_mask_key,
         gp_names_key=gp_names_key,
-        min_genes_per_gp=min_genes_per_gp_val
+        min_genes_per_gp=min_genes_per_gp_val,
         min_source_genes_per_gp=min_source_genes_per_gp_val,
         min_target_genes_per_gp=min_target_genes_per_gp_val,
         max_genes_per_gp=max_genes_per_gp_val,
