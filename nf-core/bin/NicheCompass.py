@@ -146,7 +146,9 @@ def prepare_folders(base_path, data_path, tempDir, species):
     print(f"Figure folder path: {figure_folder_path}")
     print(f"Model folder path: {model_folder_path}")
 
-    return figure_folder_path, model_folder_path
+    return figure_folder_path, model_folder_path, omnipath_lr_network_file_path, \
+        nichenet_lr_network_file_path, nichenet_ligand_target_matrix_file_path, \
+        gene_orthologs_mapping_file_path, mebocost_enzyme_sensor_interactions_folder_path
 
 def load_anndata(samplesheet_path, data_path, spatial_key, n_neighbors, adj_key, model_folder_path):
     valid_files_cntr = 0
@@ -238,23 +240,6 @@ def combine_spatial_neighborhood_graphs(adata, adata_batch_list):
     sc.write(os.path.join(model_folder_path, "adata_merged_spatial_neighbour_graph.h5ad"), adata)
     return adata
 
-
-# Call the function to process gene programs
-    process_gene_programs(
-        species=args.species,
-        figure_folder_path=figure_folder_path,
-        omnipath_lr_network_file_path=omnipath_lr_network_file_path,
-        nichenet_lr_network_file_path=nichenet_lr_network_file_path,
-        nichenet_ligand_target_matrix_file_path=nichenet_ligand_target_matrix_file_path,
-        gene_orthologs_mapping_file_path=gene_orthologs_mapping_file_path,
-        mebocost_enzyme_sensor_interactions_folder_path=mebocost_enzyme_sensor_interactions_folder_path,
-        adata=adata,
-        gp_targets_mask_key=gp_targets_mask_key,
-        gp_targets_categories_mask_key=gp_targets_categories_mask_key,
-        gp_sources_mask_key=gp_sources_mask_key,
-        gp_sources_categories_mask_key=gp_sources_categories_mask_key,
-        gp_names_key=gp_names_key,
-    )
 
 def process_gene_programs(
     species,
@@ -386,7 +371,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # Run folder preparation and retrieve paths
-    figure_folder_path, model_folder_path = prepare_folders(
+    figure_folder_path, model_folder_path, omnipath_lr_network_file_path, \
+        nichenet_lr_network_file_path, nichenet_ligand_target_matrix_file_path, \
+        gene_orthologs_mapping_file_path, mebocost_enzyme_sensor_interactions_folder_path = prepare_folders(
         base_path=args.base_path,
         data_path=args.data_path,
         tempDir=args.tempDir,
@@ -402,7 +389,7 @@ if __name__ == "__main__":
         n_neighbors=args.n_neighbors,
         adj_key=adj_key,
         model_folder_path = model_folder_path)
-    print(f"adata is saved in {model_folder_path}\nlist of samples is {adata_batch_list}")
+    print(f"adata is saved in {model_folder_path}\n")
 
     print(f"Combined spatial neighborhood graphs as disconnected components...")
     adata = combine_spatial_neighborhood_graphs(adata, adata_batch_list)
