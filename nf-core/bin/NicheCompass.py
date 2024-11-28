@@ -370,21 +370,25 @@ def initialize_model(adata, use_cuda_if_available, adj_key,
 
     return model
 
-def train_model(model, latent_key, model_folder_path, n_epochs, 
-                n_epochs_all_gps, lr, lambda_edge_recon, 
-                lambda_gene_expr_recon, lambda_l1_masked, 
-                edge_batch_size, n_sampled_neighbors, use_cuda_if_available):
+def train_model_and_identify_niches(model, latent_key, model_folder_path, n_epochs, 
+                                    n_epochs_all_gps, lr, lambda_edge_recon, 
+                                    lambda_gene_expr_recon, lambda_l1_masked, 
+                                    edge_batch_size, n_sampled_neighbors, 
+                                    use_cuda_if_available, latent_leiden_resolution, 
+                                    latent_cluster_key):
     """
-    Trains the NicheCompass model.
+    Trains the NicheCompass model, computes latent clusters, and identifies niches.
 
     Parameters:
     model: The NicheCompass model to be trained.
     latent_key (str): Key for latent representation in AnnData.
     model_folder_path (str): Path to save the trained model.
+    latent_leiden_resolution (float): Resolution parameter for Leiden clustering.
+    latent_cluster_key (str): Key to store the clustering results in adata.obs.
     Other parameters: Training configurations.
 
     Returns:
-    None
+    tuple: Updated model and a dictionary mapping cluster labels to colors.
     """
     print('Training the model....')
 
@@ -401,17 +405,39 @@ def train_model(model, latent_key, model_folder_path, n_epochs,
         use_cuda_if_available=use_cuda_if_available,
         verbose=False,
     )
+    print("Model training completed.")
 
     # Compute latent neighbor graph
+    print("Computing latent neighbor graph...")
     sc.pp.neighbors(model.adata, use_rep=latent_key, key_added=latent_key)
 
     # Compute UMAP embedding
+    print("Computing UMAP embedding...")
     sc.tl.umap(model.adata, neighbors_key=latent_key)
 
-    # Save the trained model
+    # Perform Leiden clustering
+    print(f"Performing Leiden clustering with resolution={latent_leiden_resolution}...")
+    sc.tl.leiden(
+        adata=model.adata,
+        resolution=latent_leiden_resolution,
+        key_added=latent_cluster_key,
+        neighbors_key=latent_key
+    )
+    print(f"Leiden clustering completed. Results stored in '{latent_cluster_key}'.")
+
+    # Create a color dictionary for the clusters
+    latent_cluster_colors = create_new_color_dict(
+        adata=model.adata,
+        cat_key=latent_cluster_key
+    )
+    print(f"Color dictionary for latent clusters created.")
+
+    # Save the trained model and updated AnnData
     model.save(dir_path=model_folder_path, overwrite=True, save_adata=True, adata_file_name="adata.h5ad")
-    print(f"Model saved in {model_folder_path}")
-    return model
+    print(f"Model and AnnData saved in {model_folder_path}")
+
+    return model, latent_cluster_colors
+
 
 def plot_batches_latent_physical_space(model, sample_key, cat_covariates_keys, 
                                        batch_colors, figure_folder_path, 
@@ -550,6 +576,40 @@ def plot_niche_composition(model, latent_cluster_key, cell_type_key,
         plt.savefig(file_path, bbox_extra_artists=(legend,), bbox_inches="tight")
 
 
+def add_groupid_for_tissuumaps(adata, group_by_key="replicate", groupid_column="groupid", enable_tissuumaps=False):
+    """
+    Adds a 'groupid' column to AnnData for TissUUmaps visualization.
+    
+    Parameters:
+    adata (AnnData): The AnnData object to modify.
+    group_by_key (str): The column in adata.obs to group by (default: "replicate").
+    groupid_column (str): The name of the new column to add (default: "groupid").
+    enable_tissuumaps (bool): Whether to enable this visualization preparation step.
+    
+    Returns:
+    adata (AnnData): Modified AnnData object with the new 'groupid' column.
+    """
+    if enable_tissuumaps:
+        print(f"Adding '{groupid_column}' column for TissUUmaps visualization based on '{group_by_key}'...")
+
+        # Get unique values and sort them alphabetically
+        unique_samples = sorted(adata.obs[group_by_key].unique())
+        print(f"Unique values in '{group_by_key}': {unique_samples}")
+
+        # Create mapping from unique values to integers
+        sample_mapping = {sample: i for i, sample in enumerate(unique_samples)}
+        print(f"Mapping: {sample_mapping}")
+
+        # Add the groupid column
+        adata.obs[groupid_column] = adata.obs[group_by_key].map(sample_mapping)
+
+        print(f"'{groupid_column}' column added to adata.obs.")
+    else:
+        print("TissUUmaps visualization preparation is disabled. Skipping groupid creation.")
+    
+    return adata
+
+
 # Separate the data preparation and analysis steps:
     # [x] samplesheet
     # [x] folder preparation
@@ -601,12 +661,19 @@ if __name__ == "__main__":
     # Analysis
     parser.add_argument('--cell_type_key', help="Cell type key")
     parser.add_argument('--latent_leiden_resolution', type=float, help="Latent Leiden resolution")
-    parser.add_argument('--latent_cluster_key', help="Latent cluster key")
     parser.add_argument('--sample_key', help="Sample key")
     parser.add_argument('--spot_size', type=int, help="Spot size")
+
+    # TissUUmaps
+    parser.add_argument('--enable_tissuumaps', action='store_true',help="Enable preparation of data for TissUUmaps visualization by adding a 'groupid' column.")
     
     args = parser.parse_args()
 
+
+    # Convert to list if passed as a single string
+    if isinstance(args.cat_covariates_keys, str):
+        args.cat_covariates_keys = [args.cat_covariates_keys]
+        
     # Run folder preparation and retrieve paths
     figure_folder_path, model_folder_path, omnipath_lr_network_file_path, \
         nichenet_lr_network_file_path, nichenet_ligand_target_matrix_file_path, \
@@ -669,8 +736,10 @@ if __name__ == "__main__":
         active_gp_thresh_ratio=args.active_gp_thresh_ratio,
     )
 
+    
     # Train the model
-    model = train_model(
+    latent_cluster_key = f"latent_leiden_{str(args.latent_leiden_resolution)}"
+    model, latent_cluster_colors = train_model_and_identify_niches(
         model=model,
         latent_key=latent_key,
         model_folder_path=model_folder_path,
@@ -683,10 +752,12 @@ if __name__ == "__main__":
         edge_batch_size=args.edge_batch_size,
         n_sampled_neighbors=args.n_sampled_neighbors,
         use_cuda_if_available=args.use_cuda_if_available,
+        latent_leiden_resolution=args.latent_leiden_resolution,
+        latent_cluster_key=latent_cluster_key
     )
     
     # Plot batches in latent and physical space
-    batch_colors = create_new_color_dict(adata=model.adata, cat_key=cat_covariates_keys[0])
+    batch_colors = create_new_color_dict(adata=model.adata, cat_key=args.cat_covariates_keys[0])
     plot_batches_latent_physical_space(
         model=model,
         sample_key=args.sample_key,
@@ -697,7 +768,6 @@ if __name__ == "__main__":
     )
 
     # Plot niches in latent and physical space
-    latent_cluster_colors = create_new_color_dict(adata=model.adata, cat_key=latent_cluster_key)
     plot_niches_latent_physical_space(
         model=model,
         sample_key=args.sample_key,
@@ -717,3 +787,15 @@ if __name__ == "__main__":
         latent_leiden_resolution=args.latent_leiden_resolution
     )
 
+    # TissUUmaps
+    model.adata = add_groupid_for_tissuumaps(
+    adata=model.adata,
+    group_by_key="replicate",       # Column to group by
+    groupid_column="groupid",       # New column name
+    enable_tissuumaps=args.enable_tissuumaps  # User-specified flag
+)
+
+    
+    # Save the trained model
+    model.save(dir_path=model_folder_path, overwrite=True, save_adata=True, adata_file_name="adata.h5ad")
+    print(f"Model saved in {model_folder_path}")
