@@ -4,6 +4,7 @@ import os
 import random
 import warnings
 from datetime import datetime
+import time
 
 import anndata as ad
 import gdown
@@ -670,6 +671,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
 
+    start_time = time.time()
+    
     # Convert to list if passed as a single string
     if isinstance(args.cat_covariates_keys, str):
         args.cat_covariates_keys = [args.cat_covariates_keys]
@@ -799,3 +802,11 @@ if __name__ == "__main__":
     # Save the trained model
     model.save(dir_path=model_folder_path, overwrite=True, save_adata=True, adata_file_name="adata.h5ad")
     print(f"Model saved in {model_folder_path}")
+
+    
+    # Finishing the analysis
+    end_time = time.time()
+    elapsed_time = end_time - start_time
+    hours, remainder = divmod(elapsed_time, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    print(f"Analysis completed in {int(hours):02}:{int(minutes):02}:{int(seconds):02} (hh:mm:ss)")
