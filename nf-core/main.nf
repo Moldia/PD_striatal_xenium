@@ -5,7 +5,7 @@ workflow {
     CHECK_SAMPLESHEET(channel.fromPath(params.samplesheet).map{samplesheet -> tuple([id: samplesheet.baseName], samplesheet)})
     NICHE_COMPASS(
         CHECK_SAMPLESHEET.out.validatedSheet,
-        params.baseDir,
+        params.myDir,
         params.dbDir,
         params.tempDir,
         params.species,
@@ -29,7 +29,7 @@ workflow {
         params.latent_leiden_resolution,
         params.sample_key,
         params.spot_size,
-        params.enable_tissuumaps
+        params.enable_tissuumaps = 'True'
     )
 
     // Print the returned paths

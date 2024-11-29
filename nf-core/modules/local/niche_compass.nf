@@ -5,7 +5,7 @@ process NICHE_COMPASS {
     tuple val(meta), path(validatedSheet)
 
     // Paths
-    val baseDir
+    val myDir
     val dbDir
     val tempDir
     val species
@@ -50,7 +50,7 @@ process NICHE_COMPASS {
 
     script:
     """
-    echo "Base Dir: ${baseDir}"
+    echo "Base Dir: ${myDir}"
     echo "DB Dir: ${dbDir}"
     echo "Temp Dir: ${tempDir}"
     echo "Species: ${species}"
@@ -58,7 +58,7 @@ process NICHE_COMPASS {
 
     NicheCompass.py \
         --samplesheet ${validatedSheet} \
-        --base_path "${baseDir}" \
+        --base_path "${myDir}" \
         --data_path "${dbDir}" \
         --tempDir "${tempDir}" \
         --species ${species} \
@@ -82,7 +82,7 @@ process NICHE_COMPASS {
         --latent_leiden_resolution ${latent_leiden_resolution} \
         --sample_key "${sample_key}" \
         --spot_size ${spot_size} \
-        ${enable_tissuumaps ? '--enable_tissuumaps' : ''}
+        ${enable_tissuumaps == 'true' ? '--enable_tissuumaps' : ''}
 
     echo \$PWD/figures > figure_folder_path.txt
     echo \$PWD/model > model_folder_path.txt
