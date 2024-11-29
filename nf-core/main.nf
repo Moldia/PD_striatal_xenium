@@ -8,7 +8,28 @@ workflow {
         params.baseDir,
         params.dbDir,
         params.tempDir,
-        params.species
+        params.species,
+        params.spatial_key,
+        params.n_neighbors,
+        params.cat_covariates_keys,
+        params.cat_covariates_embeds_nums,
+        params.conv_layer_encoder,
+        params.active_gp_thresh_ratio,
+        params.n_epochs,
+        params.n_epochs_all_gps,
+        params.lr,
+        params.lambda_edge_recon,
+        params.lambda_gene_expr_recon,
+        params.lambda_l1_masked,
+        params.lambda_l1_addon,
+        params.edge_batch_size,
+        params.n_sampled_neighbors,
+        params.use_cuda_if_available,
+        params.cell_type_key,
+        params.latent_leiden_resolution,
+        params.sample_key,
+        params.spot_size,
+        params.enable_tissuumaps
     )
 
     // Print the returned paths
