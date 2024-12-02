@@ -4,3 +4,4 @@ nf-core/work/
 data/
 nf-core_playground/
 .nextflow*
+results
