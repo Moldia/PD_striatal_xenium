@@ -160,7 +160,7 @@ def load_anndata(samplesheet_path, data_path, spatial_key, n_neighbors, adj_key,
     
     samples = pd.read_csv(samplesheet_path)
     for fl in range(samples.shape[0]):
-        file_path = os.path.join(data_path, samples['adata_path'][fl])
+        file_path = samples['adata_path'][fl]
         if os.path.exists(file_path):
             valid_files_cntr = valid_files_cntr + 1
             valid_files.append(file_path)
@@ -177,6 +177,22 @@ def load_anndata(samplesheet_path, data_path, spatial_key, n_neighbors, adj_key,
         print(f"Loading batch {batch}...")
 
         adata_batch = sc.read_h5ad(batch)
+        # Check if 'spatial' exists in obsm
+        if 'spatial' not in adata_batch.obsm:
+            print("'spatial' key missing in adata.obsm. Attempting to create it...")
+
+            # Check for the necessary columns in adata.obs
+            coord_keys = ('x_centroid', 'y_centroid', 'spatial')
+            if coord_keys[0] in adata_batch.obs and coord_keys[1] in adata_batch.obs:
+                adata_batch.obsm[coord_keys[2]] = pd.concat(
+                    [adata_batch.obs[coord_keys[0]], adata_batch.obs[coord_keys[1]]], axis=1
+                ).to_numpy()
+                print(f"'spatial' key successfully created in adata.obsm.")
+            else:
+                raise ValueError(
+                    f"Cannot create 'spatial' key: Missing '{coord_keys[0]}' or '{coord_keys[1]}' in adata.obs."
+                )
+
         print("Computing spatial neighborhood graph...\n")
         # Compute (separate) spatial neighborhood graphs
         sq.gr.spatial_neighbors(adata_batch,
@@ -618,10 +634,7 @@ def add_groupid_for_tissuumaps(adata, group_by_key="replicate", groupid_column="
     # [x] Combine spatial neighborhood graphs as disconnected components
     # [x] Extract gene programs from gene-gene interaction networks
     # [x] Filter and combine gene programs
-        # **** Note that for filtering I encountered an issue that the script was not able to create 
-        # **** human_metabolite_enzymes.tsv file in following path:
-        # **** /Users/username/nf-core/test_NicheCompass/data/gene_programs/metabolite_enzyme_sensor_gps/human_metabolite_enzymes.tsv
-        # **** I have to manually create the folder and copy from ~/PD_NicheCompass/data/gene_programs/metabolite_enzyme_sensor_gps/human_metabolite_enzymes.tsv
+        # **** metabolite_enzyme_sensor_gps are delivered with NicheCompass package which means that these data which are tsv files for both human and mouse should be copied to new local data directories in each run. For this we can 
     # [x] Train the NicheCompass model
     # [x] Analyze the trained model
     # [x] Visualize the results
