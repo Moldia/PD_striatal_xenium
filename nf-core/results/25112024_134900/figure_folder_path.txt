@@ -1,1 +1,0 @@
-/home/nima/nf-core_pipelines/NicheCompass/nf-core/intermediate/25112024_134900/artifacts/sample_integration/figures
