@@ -648,10 +648,6 @@ if __name__ == "__main__":
     parser.add_argument('--species', default="human", help="Species for NicheCompass analysis (default: human)")
     parser.add_argument('--samplesheet', help="Sample sheet file")
 
-    # Additional parameters
-    parser.add_argument('--spatial_key', help="Spatial key for analysis")
-    parser.add_argument('--n_neighbors', type=int, help="Number of neighbors")
-    
     # AnnData keys
     parser.add_argument('--cat_covariates_keys', help="Categorical covariates keys")
     
@@ -680,6 +676,11 @@ if __name__ == "__main__":
 
     # TissUUmaps
     parser.add_argument('--enable_tissuumaps', action='store_true',help="Enable preparation of data for TissUUmaps visualization by adding a 'groupid' column.")
+
+    # Additional parameters
+    parser.add_argument('--spatial_key', help="Spatial key for analysis")
+    parser.add_argument('--n_neighbors', type=int, help="Number of neighbors")
+    parser.add_argument('--mebocost_dir', default="../assets/gene_programs/metabolite_enzyme_sensor_gps/", help="Directory containing MEBOCOST gene program files")
     
     args = parser.parse_args()
 
@@ -722,7 +723,7 @@ if __name__ == "__main__":
         nichenet_lr_network_file_path=nichenet_lr_network_file_path,
         nichenet_ligand_target_matrix_file_path=nichenet_ligand_target_matrix_file_path,
         gene_orthologs_mapping_file_path=gene_orthologs_mapping_file_path,
-        mebocost_enzyme_sensor_interactions_folder_path=mebocost_enzyme_sensor_interactions_folder_path,
+        mebocost_enzyme_sensor_interactions_folder_path=args.mebocost_dir,
         adata=adata,
         gp_targets_mask_key=gp_targets_mask_key,
         gp_targets_categories_mask_key=gp_targets_categories_mask_key,
@@ -804,11 +805,12 @@ if __name__ == "__main__":
     )
 
     # TissUUmaps
-    model.adata = add_groupid_for_tissuumaps(
-    adata=model.adata,
-    group_by_key="replicate",       # Column to group by
-    groupid_column="groupid",       # New column name
-    enable_tissuumaps=args.enable_tissuumaps  # User-specified flag
+    if args.enable_tissuemaps:
+        model.adata = add_groupid_for_tissuumaps(
+        adata=model.adata,
+        group_by_key="replicate",       # Column to group by
+        groupid_column="groupid",       # New column name
+        enable_tissuumaps=True  # User-specified flag
 )
 
     

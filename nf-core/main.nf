@@ -1,8 +1,19 @@
 include { CHECK_SAMPLESHEET } from './modules/local/check_samplesheet'
 include { NICHE_COMPASS } from './modules/local/niche_compass'
+include { CHECK_MEBOCOST_FILES } from './modules/local/check_mebocost_files'
+
+//params.mebocost_dir = params.mebocost_dir ?: "${projectDir}/assets/gene_programs/metabolite_enzyme_sensor_gps"
 
 workflow {
-    CHECK_SAMPLESHEET(channel.fromPath(params.samplesheet).map{samplesheet -> tuple([id: samplesheet.baseName], samplesheet)})
+    CHECK_MEBOCOST_FILES(params.mebocost_dir)
+    CHECK_SAMPLESHEET(
+        channel.fromPath(params.samplesheet).map{samplesheet -> tuple([id: samplesheet.baseName], samplesheet)},
+        params.data_path
+    )
+    
+    CHECK_SAMPLESHEET.out.validatedSheet.view { meta, file ->
+        "Validated samplesheet: ${meta.id} - ${file}"
+    }
     NICHE_COMPASS(
         CHECK_SAMPLESHEET.out.validatedSheet,
         params.myDir,
@@ -29,7 +40,9 @@ workflow {
         params.latent_leiden_resolution,
         params.sample_key,
         params.spot_size,
-        params.enable_tissuumaps = 'True'
+        params.enable_tissuumaps = 'True',
+        params.mebocost_dir
+        
     )
 
     // Print the returned paths

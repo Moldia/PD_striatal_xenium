@@ -44,17 +44,18 @@ process NICHE_COMPASS {
     // Enable tissue maps
     val enable_tissuumaps
 
+    // mebocost tsv files location 
+    val mebocost_dir
+
     output:
     path "figure_folder_path.txt", emit: figureFolderPath
     path "model_folder_path.txt", emit: modelFolderPath
 
     script:
     """
-    echo "Base Dir: ${myDir}"
-    echo "DB Dir: ${dbDir}"
-    echo "Temp Dir: ${tempDir}"
-    echo "Species: ${species}"
-    echo "Validated Sheet: ${validatedSheet}"
+    echo "Inside NICHE_COMPASS process"
+    echo "mebocost_dir: ${mebocost_dir}"
+    echo "enable_tissuumaps: ${enable_tissuumaps}"
 
     NicheCompass.py \
         --samplesheet ${validatedSheet} \
@@ -82,7 +83,8 @@ process NICHE_COMPASS {
         --latent_leiden_resolution ${latent_leiden_resolution} \
         --sample_key "${sample_key}" \
         --spot_size ${spot_size} \
-        ${enable_tissuumaps == 'true' ? '--enable_tissuumaps' : ''}
+        --mebocost_dir "${mebocost_dir}" \
+        --enable_tissuumaps ${enable_tissuumaps == 'true' ? '--enable_tissuumaps' : ''}
 
     echo \$PWD/figures > figure_folder_path.txt
     echo \$PWD/model > model_folder_path.txt
