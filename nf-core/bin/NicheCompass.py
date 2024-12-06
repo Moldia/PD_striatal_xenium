@@ -563,6 +563,47 @@ def plot_niches_latent_physical_space(model, sample_key, latent_cluster_key,
     if save_fig:
         fig.savefig(file_path, bbox_extra_artists=(lgd, title), bbox_inches="tight")
 
+
+def generate_spatial_plots(model, sample_key, latent_cluster_key, latent_cluster_colors, spot_size, figure_folder_path):
+    """
+    Generate spatial plots for each sample in the dataset and save them as PNG files.
+
+    Parameters:
+        model: object
+            Model containing AnnData with spatial information.
+        sample_key: str
+            Key in `model.adata.obs` to group samples.
+        latent_cluster_key: str
+            Key in `model.adata.obs` to color clusters.
+        latent_cluster_colors: list
+            List of colors for the clusters.
+        spot_size: float
+            Size of the spots in the spatial plot.
+        figure_folder_path: str
+            Path to save the generated figures.
+    """
+    groups = None
+    samples = model.adata.obs[sample_key].unique()
+
+    for sample in samples:
+        fig, ax = plt.subplots(figsize=(10, 8))
+        
+        # Generate spatial plot for the sample
+        sc.pl.spatial(
+            adata=model.adata[model.adata.obs[sample_key] == sample],
+            color=[latent_cluster_key],
+            spot_size=spot_size,
+            palette=latent_cluster_colors,
+            title=f"Batches in Physical Space \n(Sample: {sample})",
+            show=False,  # Do not show the plot to keep control of the figure
+            ax=ax
+        )
+        
+        # Clean up and save the figure
+        sns.despine(fig=fig)
+        fig.savefig(f"{figure_folder_path}/spatial_plot_{sample}.png", dpi=150, bbox_inches="tight")
+        plt.close(fig)
+
 def plot_niche_composition(model, latent_cluster_key, cell_type_key, 
                            figure_folder_path, latent_leiden_resolution, save_fig=True):
     """
@@ -804,19 +845,24 @@ if __name__ == "__main__":
         latent_leiden_resolution=args.latent_leiden_resolution
     )
 
-    # TissUUmaps
-    if args.enable_tissuemaps:
-        model.adata = add_groupid_for_tissuumaps(
-        adata=model.adata,
-        group_by_key="replicate",       # Column to group by
-        groupid_column="groupid",       # New column name
-        enable_tissuumaps=True  # User-specified flag
+    generate_spatial_plots(
+    model=model,
+    sample_key=args.sample_key,
+    latent_cluster_key=latent_cluster_key,
+    latent_cluster_colors=latent_cluster_colors,
+    spot_size=args.spot_size,
+    figure_folder_path=figure_folder_path
 )
 
     
-    # Save the trained model
-    model.save(dir_path=model_folder_path, overwrite=True, save_adata=True, adata_file_name="adata.h5ad")
-    print(f"Model saved in {model_folder_path}")
+    # TissUUmaps
+    model.adata = add_groupid_for_tissuumaps(
+    adata=model.adata,
+    group_by_key="replicate",       # Column to group by
+    groupid_column="groupid",       # New column name
+    enable_tissuumaps=True  # User-specified flag
+)
+
 
     
     # Finishing the analysis
