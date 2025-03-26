@@ -11,5 +11,7 @@ process CHECK_SAMPLESHEET {
     script:
     """
     check_samples.py --samplesheet $samplesheet --data_path $data_path --output validated_samplesheet.csv
+    echo -n "Number of validated samples: "
+    awk 'NR>1' validated_samplesheet.csv | wc -l
     """
 }
