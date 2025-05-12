@@ -7,6 +7,13 @@
 - Human brain panel + 100 custom genes (~300 genes)
 - Consists of three sub-projects:
 
+## Data 
+latest data consisting of modules as well as niches/domains (identified by NicheCompass) is stored in `adata_annotated_modules_domains_sparse.h5ad`. The file is located in:
+`projects/PD_striatal_xenium/data/adata_annotated_modules_domains_sparse.h5ad` or in `PD_XENIMUM` in GDrive.  
+
+
+## Projects 
+
 **Project 1: Defining interneuron population, as reference map, using three healthy samples**   
 -  ~1.6 million cells. 
 - 3 (samples) x 2 (regions) = 6 in total   
