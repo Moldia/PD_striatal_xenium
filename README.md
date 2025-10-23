@@ -80,3 +80,9 @@ PLAN
 - Maria finnishes Banksy domain identification -> Annotation
 - Nima tries points2region
 - AFTER: We will generate pairwise Nhood enrichment
+
+
+## Update 202510
+- Pairwise comparisons and association with metadata (read more [here](https://github.com/Moldia/PD_striatal_xenium/issues/17)).
+- All the pairwise comparisons are stored in this notebook.
+- 
