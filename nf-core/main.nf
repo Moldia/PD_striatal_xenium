@@ -5,10 +5,15 @@ include { CHECK_MEBOCOST_FILES } from './modules/local/check_mebocost_files'
 //params.mebocost_dir = params.mebocost_dir ?: "${projectDir}/assets/gene_programs/metabolite_enzyme_sensor_gps"
 
 workflow {
+    println "samplesheet parameter: ${params.samplesheet}"
+    println "data_path parameter: ${params.data_path}"
+
     CHECK_MEBOCOST_FILES(params.mebocost_dir)
     CHECK_SAMPLESHEET(
-        channel.fromPath(params.samplesheet).map{samplesheet -> tuple([id: samplesheet.baseName], samplesheet)},
-        params.data_path
+        Channel.fromPath(params.samplesheet).map { samplesheet -> 
+            tuple([id: samplesheet.baseName], samplesheet)
+        },
+        Channel.fromPath(params.data_path, type: 'dir', checkIfExists: true)
     )
     
     CHECK_SAMPLESHEET.out.validatedSheet.view { meta, file ->
