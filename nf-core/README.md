@@ -102,7 +102,5 @@ To run the workflow you need to install:
 
 ### Installation   
 To run the workflow you need to install:  
-- [Nextflow]  (https://www.nextflow.io/docs/latest/install.html)
-- [NicheCompass]  (https://nichecompass.readthedocs.io/en/latest/installation.html)
-
- 
+- [Nextflow](https://www.nextflow.io/docs/latest/install.html)
+- [NicheCompass](https://nichecompass.readthedocs.io/en/latest/installation.html)
