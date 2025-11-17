@@ -1,0 +1,29 @@
+# environment.yaml
+name: nichecompass1
+channels:
+  - pytorch
+  - pyg
+  - nvidia
+  - bioconda
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch=2.0.0
+  - pytorch-scatter=2.1.1
+  - pytorch-sparse=0.6.17
+  - pytorch-cuda=11.7
+  - bedtools=2.30.0
+  - pip:
+    - anndata
+    - gdown
+    - matplotlib
+    - numpy
+    - pandas
+    - scanpy
+    - scipy
+    - seaborn
+    - squidpy
+    - torch
+    - scikit-learn
+    # Add any other pip packages your local scripts need
