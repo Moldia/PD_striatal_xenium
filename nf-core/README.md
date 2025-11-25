@@ -43,7 +43,17 @@ Analyzing niche composition
 Generating UMAP embeddings of the data
 
 **Results Output:** The analysis results, including figures and the trained model, are saved to specified output directories.
-**Optional TissUUmaps Preparation:** If enabled, the data is prepared for visualization with TissUUmaps by adding necessary grouping information.
+**TissUUmaps:** Note that for loading the generated data on already availabe TissUUmaps, you need to set the following in the loaded anndata track under  **Markers**:  
+**NOTE: Please note that you may to set the numbers a bit differently according to your setup on TissUUmaps isntance.**  
+
+1- File and Coordinate   
+![](../Doc/File_and_coordinates.png)  
+2- Render Options  
+![](../Doc/Render_options.png)  
+3- Advanced options  
+![](../Doc/Advanced_options.png)
+
+
 ### Quick Start
 ```
 cd nf-core
