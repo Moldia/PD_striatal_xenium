@@ -3,7 +3,7 @@
 ### Overview
 This workflow runs NicheCompass which is a graph deep learning method designed to analyze spatial omics data by characterizing cell niches through cellular communication principles. It integrates knowledge of inter- and intracellular interaction pathways to learn an interpretable latent space of cells across multiple tissue samples, facilitating the construction and querying of spatial reference atlases.
 
-#### TissUUmap note
+
 **Note: the nichecompass conda env is installed/used by nextflow using environment.yaml file. There is no need to install nichecompass but if you for development or improving or adapting the workflow you should install the conda env. The installation information is providfed in [nichecompass page](https://nichecompass.readthedocs.io/en/latest/installation.html)**  
 
 #### Step-by-step description of your NicheCompass workflow:
@@ -44,6 +44,7 @@ Analyzing niche composition
 Generating UMAP embeddings of the data
 
 **Results Output:** The analysis results, including figures and the trained model, are saved to specified output directories.
+#### TissUUmap note
 **TissUUmaps:** Note that for loading the generated data on already availabe TissUUmaps, you need to set the following in the loaded anndata track under  **Markers**:  
 **NOTE: Please note that you may to set the numbers a bit differently according to your setup on TissUUmaps isntance.**  
 
