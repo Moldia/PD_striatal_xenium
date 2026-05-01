@@ -5,3 +5,7 @@ data/
 nf-core_playground/
 .nextflow*
 results
+.DS_Store
+.claude/
+__pycache__/
+*.pyc

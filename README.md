@@ -1,88 +1,134 @@
-# Background
-- There are 48 samples on 16 slides (16 * 3)
-    - 24 PD (8 F, 16 M)  
-    - 24 Control (12 F, 12 M)  
-    - Two cohorts (6 NIH, 42 Harvad)  
-    - Age (58 - >90); two samples 25 years-old  
-- Human brain panel + 100 custom genes (~300 genes)
-- Consists of three sub-projects:
+# Glial multicellular programs reveal distinct patient stratification in Parkinson's disease
 
-## Data 
-latest data consisting of modules as well as niches/domains (identified by NicheCompass) is stored in `adata_annotated_modules_domains_sparse.h5ad`. The file is located in:
-`projects/PD_striatal_xenium/data/adata_annotated_modules_domains_sparse.h5ad` or in `PD_XENIMUM` in GDrive.  
+Analysis repository for **Munoz-Manchado, Barba Reyes, Marco Salas et al. 2026** — preprint available at Research Square, under review at *Nature Neuroscience*.
 
+[![Preprint](https://img.shields.io/badge/Preprint-ResearchSquare-orange)](https://www.researchsquare.com/article/rs-9520754/v1)
 
-## Projects 
+This repository contains the full analysis code, notebooks, and pipeline configuration used to generate the results described in the paper. The study integrates single-nucleus RNA sequencing with targeted spatial transcriptomics (10x Genomics Xenium) to characterise glial multicellular programs and patient stratification in the human dorsal striatum across Parkinson's Disease (PD) and control samples.
 
-**Project 1: Defining interneuron population, as reference map, using three healthy samples**   
--  ~1.6 million cells. 
-- 3 (samples) x 2 (regions) = 6 in total   
-- Cell frequencies are different. 
-- There is a draft on [biorxiv]()
+---
 
-**Project 2: Disease map**
-- Identifying cell populations and comparing them with health reference map. 
-- Spatial analysis. 
-- Differential expression analysis between regions (healthy vs disease). 
-- Data sharing (Local server/Storage_three). 
--  Important factors to take into account:    
-            - Density of RNA is a bit scattered.   
-            - There are floating RNA; coming from cell projecting.     
-            - Time of the diagnosis and sample collection.   
-            - Cell segmentation with Xenium workflow seems to be fine. In addition segmentation free approach(es) can be tested.   
-            - Postmortem index.   
-            - Meta-data is required to annotate the samples or use as co-factor(s) in the data analysis. 
+## Dataset overview
 
-**Project 3: Changes in oligos**
-- Based on project 2
-- Juanma from the group is working on this
+| Feature | Detail |
+|---|---|
+| Technology | 10x Genomics Xenium |
+| Tissue | Human striatum (postmortem) |
+| Samples | 48 total (24 PD, 24 Control) |
+| Slides | 16 (3 samples/slide) |
+| Sex | PD: 8F / 16M · Control: 12F / 12M |
+| Cohorts | NIH (n=6), Harvard (n=42) |
+| Age range | 58 – >90 years |
+| Gene panel | Human Brain Panel + 100 custom genes (~300 genes total) |
 
-Following photos show the setup and project scheme. 
+---
 
-![Project summary](https://github.com/Moldia/PD_striatal_xenium/blob/main/Doc/Parkinson_Project_Scheme.jpg)  
+## Repository structure
 
-![Parkinson_slides_setup](https://github.com/Moldia/PD_striatal_xenium/blob/main/Doc/Parkinson_slides_setup.jpg)
+```
+.
+├── notebooks/
+│   ├── 1_formatting_and_clustering/   # Data formatting, clustering, cell type annotation
+│   ├── 2_module_analysis_hotspot/     # Gene module analysis (Hotspot)
+│   ├── 4_integration_of_analysis/    # Spatial domains, DEG, neighbourhood enrichment, composition
+│   └── other_analysis/               # Supplementary and exploratory analyses
+├── src/
+│   └── pd_analysis/                  # Helper Python modules (formatting, plotting)
+├── nf-core/                          # Nextflow pipeline for NicheCompass spatial domain inference
+│   ├── main.nf
+│   ├── nextflow.config
+│   ├── environment.yaml
+│   └── modules/
+│       ├── local/                    # Project-specific modules
+│       └── nf-core/nichecompass/     # NicheCompass module
+├── env/
+│   └── nichecompass_env.yml          # Conda environment for NicheCompass
+└── Doc/                              # Project documentation and figures
+```
 
+---
 
-# Meeting March 4th  
+## Analysis workflow
 
-During the meeting led by @sergiomarco25, two tracks were discussed:
-- Project specific workflow
-- Building pipeliens and ecosystem
+The analysis is divided into four main steps:
 
-## Building pipelines and ecosystem 
-- This can be synchronized with project specific analysis.  
-- One of the priority here is to use [SpatialData](https://pypi.org/project/spatialdata/).   
-- In terms of common analysis environment, [spatial2022](https://github.com/NBISweden/workshop-spatial/blob/main/labs/environment_spatial2022.yml) conda environment built for [Spatial Omics course](https://uppsala.instructure.com/courses/58516/pages/schedule), can be used.   
-- One suggestion here is to convert this repo to a template to be used for future projects with the same data type.  
+### 1. Data formatting and cell type annotation
+`notebooks/1_formatting_and_clustering/`
 
-## Project specific workflow  
-This project can be divided in three major parts:
-- Converting the anndata to SpatialData
-- Preprocessing:
-  - Identifying cell populations; Here this can be divided into: i) overall analysis ii) oligo analysis
-- Detailed downstream analysis consisting of:
-  - Spatial statistics
-  - Domain finder
-  - Cell-cell communication
-  - Sample composition
- 
-![Project plan](https://github.com/Moldia/PD_striatal_xenium/blob/main/Doc/Project_plan_schematic.jpg)
+- **1_1** — Convert Xenium output to AnnData format
+- **1_2** — Quality control, normalisation, clustering, and cell type annotation
+- **1_3** — Subclustering of interneuron populations
+- **EXTRA** — Bulk expression summaries and image formatting for the TissUUmaps viewer
 
+### 2. Gene module analysis
+`notebooks/2_module_analysis_hotspot/`
 
-## Update 200624
-- Maria- has done cell type clustering and annotation -> to be done (interneuron subclassification)
-- Domain annotation -> Maria is done with Banksy on individual samples, Nima is checking p2r (& Christophe)
-- Metadata is very variable. A lot of diseases (Cardiovascular disease, alzheimer disease...)
-PLAN
-- Maria transfer data to Nima. 
-- Finalize annotation (Sergio)
-- Maria finnishes Banksy domain identification -> Annotation
-- Nima tries points2region
-- AFTER: We will generate pairwise Nhood enrichment
+- **2** — Identification of co-expressed gene modules across all cells using [Hotspot](https://github.com/YosefLab/Hotspot)
 
+### 3. Spatial domain analysis
+Spatial domains (niches) are inferred using two complementary approaches:
 
-## Update 202510
-- Pairwise comparisons and association with metadata (read more [here](https://github.com/Moldia/PD_striatal_xenium/issues/17)).
-- All the pairwise comparisons are stored in this notebook.
-- 
+- **NicheCompass** — run via the Nextflow pipeline in `nf-core/` (see [NicheCompass docs](https://nichecompass.readthedocs.io/en/latest/installation.html))
+- **Banksy** — run via `notebooks/4_integration_of_analysis/Banksy_PD.ipynb`
+
+### 4. Downstream integration
+`notebooks/4_integration_of_analysis/`
+
+- **3_1** — Domain annotation and refinement
+- **3_2** — Pairwise neighbourhood enrichment analysis
+- **3_3** — Spatial visualisation and figure generation
+- **3** — Cell type–specific differential gene expression (DEG)
+- **7** — DEG by spatial domain
+- **8** — Cell type compositional analysis ([scCODA](https://github.com/theislab/scCODA))
+- **9** — Subclustering of astrocytes and microglia
+
+---
+
+## Getting started
+
+### Environment setup
+
+A conda environment for NicheCompass is provided:
+
+```bash
+conda env create -f env/nichecompass_env.yml
+conda activate nichecompass
+```
+
+For the Nextflow pipeline:
+
+```bash
+# Requires Nextflow >= 23.x and conda
+cd nf-core
+nextflow run main.nf -profile conda -params-file <your_params.json>
+```
+
+### Input data
+
+The primary input is an AnnData `.h5ad` object containing all samples with cell segmentation, gene expression counts, and spatial coordinates produced by the Xenium pipeline. After running step 1, the main annotated object used for downstream analysis is:
+
+```
+adata_annotated_modules_domains_sparse.h5ad
+```
+
+---
+
+## Data availability
+
+Raw Xenium output files and processed AnnData objects will be made publicly available upon acceptance of the manuscript. Links to the data repositories (GEO / Zenodo) will be added here at that point.
+
+> **Data links will be included on acceptance.**
+
+---
+
+## Citation
+
+If you use this code or data, please cite:
+
+> Munoz-Manchado A, Barba Reyes JM, Marco Salas S, González Ulloa G, Harder L, Rafati N, Chatzinikolaou M, Theis FJ, Hyman B, Serrano-Pozo A, Nilsson M. *Glial multicellular programs reveal distinct patient stratification in Parkinson's disease.* Research Square. 2026. DOI: [10.21203/rs.3.rs-9520754/v1](https://doi.org/10.21203/rs.3.rs-9520754/v1)
+
+---
+
+## Contact
+
+For questions about the analysis, open an issue in this repository or contact [Sergio Marco Salas](mailto:sergio.salas@helmholtz-munich.de).
