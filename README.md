@@ -28,10 +28,11 @@ This repository contains the full analysis code, notebooks, and pipeline configu
 ```
 .
 ├── notebooks/
-│   ├── 1_formatting_and_clustering/   # Data formatting, clustering, cell type annotation
-│   ├── 2_module_analysis_hotspot/     # Gene module analysis (Hotspot)
-│   ├── 4_integration_of_analysis/    # Spatial domains, DEG, neighbourhood enrichment, composition
-│   └── other_analysis/               # Supplementary and exploratory analyses
+│   ├── 1_formatting_and_clustering/              # Data formatting, clustering, cell type annotation
+│   ├── 2_module_analysis_hotspot/                # Gene module analysis (Hotspot)
+│   ├── 4_integration_of_analysis/               # Spatial domains, DEG, neighbourhood enrichment, composition
+│   ├── 5_patient_representation_&_visualization/ # Patient stratification and visualisation (patpy env)
+│   └── other_analysis/                           # Supplementary and exploratory analyses
 ├── src/
 │   └── pd_analysis/                  # Helper Python modules (formatting, plotting)
 ├── nf-core/                          # Nextflow pipeline for NicheCompass spatial domain inference
@@ -42,7 +43,8 @@ This repository contains the full analysis code, notebooks, and pipeline configu
 │       ├── local/                    # Project-specific modules
 │       └── nf-core/nichecompass/     # NicheCompass module
 ├── env/
-│   └── nichecompass_env.yml          # Conda environment for NicheCompass
+│   ├── nichecompass_env.yml          # Conda environment for NicheCompass
+│   └── patpy.yml                     # Conda environment for patient representation (rapids_singlecell)
 └── Doc/                              # Project documentation and figures
 ```
 
@@ -82,6 +84,15 @@ Spatial domains (niches) are inferred using two complementary approaches:
 - **8** — Cell type compositional analysis ([scCODA](https://github.com/theislab/scCODA))
 - **9** — Subclustering of astrocytes and microglia
 
+### 5. Patient representation and visualisation
+`notebooks/5_patient_representation_&_visualization/`
+
+> **Environment:** these notebooks require the `rapids_singlecell` conda environment (`env/patpy.yml`).
+
+- **5_0** — Sample-level representation and patient stratification using [GloScope](https://github.com/epurdom/GloScope) (via [patpy](https://github.com/theislab/patpy)). Computes pairwise sample distances from cell-level PCA embeddings, embeds samples in UMAP space, and benchmarks which covariates (disease status, Braak stage, Lewy body burden, technical) explain inter-patient variation.
+- **5_1** — Cell type compositional analysis and differential gene expression between PD and control, stratified by striatal region (caudate vs putamen). Uses CLR-transformed abundances with Mann-Whitney U tests and Cohen's d effect sizes; includes marker gene dot plots for annotated cell type levels.
+- **5_2** — Gene co-expression module scoring and spatial autocorrelation (Moran's I). Identifies which pre-computed Hotspot modules are dysregulated in PD across cell types and quantifies their spatial clustering within tissue sections.
+
 ---
 
 ## Getting started
@@ -93,6 +104,13 @@ A conda environment for NicheCompass is provided:
 ```bash
 conda env create -f env/nichecompass_env.yml
 conda activate nichecompass
+```
+
+For notebooks in `5_patient_representation_&_visualization/`, use the `rapids_singlecell` environment (includes [patpy](https://github.com/theislab/patpy), scanpy, squidpy, RAPIDS, and spatial analysis tools):
+
+```bash
+conda env create -f env/patpy.yml
+conda activate rapids_singlecell
 ```
 
 For the Nextflow pipeline:
