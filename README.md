@@ -1,6 +1,6 @@
 # Glial multicellular programs reveal distinct patient stratification in Parkinson's disease
 
-Analysis repository for **Munoz-Manchado, Barba Reyes, Marco Salas et al. 2026** — preprint available at Research Square, under review at *Nature Neuroscience*.
+Analysis repository for **Munoz-Manchado, Barba Reyes, Marco Salas et al. 2026** — preprint available at Research Square ([doi:10.21203/rs.3.rs-9520754/v1](https://doi.org/10.21203/rs.3.rs-9520754/v1)).
 
 [![Preprint](https://img.shields.io/badge/Preprint-ResearchSquare-orange)](https://www.researchsquare.com/article/rs-9520754/v1)
 
@@ -159,11 +159,17 @@ Raw Xenium output files and processed AnnData objects will be made publicly avai
 
 ---
 
+## License
+
+MIT License; see [`LICENSE`](LICENSE). The license covers the code. The data are under the terms of their repositories.
+
+---
+
 ## Citation
 
 If you use this code or data, please cite:
 
-> Munoz-Manchado A, Barba Reyes JM, Marco Salas S, González Ulloa G, Harder L, Rafati N, Chatzinikolaou M, Theis FJ, Hyman B, Serrano-Pozo A, Nilsson M. *Glial multicellular programs reveal distinct patient stratification in Parkinson's disease.* Research Square. 2026. DOI: [10.21203/rs.3.rs-9520754/v1](https://doi.org/10.21203/rs.3.rs-9520754/v1)
+> Munoz-Manchado A, Barba Reyes JM, Marco Salas S, González Ulloa G, Harder L, Rafati N, Chatzinikolaou M, Theis FJ, Hyman B, Serrano-Pozo A, Nilsson M. *Glial multicellular programs reveal distinct patient stratification in Parkinson's disease.* Research Square (preprint). 2026. DOI: [10.21203/rs.3.rs-9520754/v1](https://doi.org/10.21203/rs.3.rs-9520754/v1)
 
 ---
 
