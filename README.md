@@ -32,12 +32,11 @@ This repository contains the full analysis code, notebooks, and pipeline configu
 │   ├── 2_module_analysis_hotspot/                # Gene module analysis (Hotspot)
 │   ├── 4_integration_of_analysis/               # Spatial domains, DEG, neighbourhood enrichment, composition
 │   ├── 5_patient_representation_&_visualization/ # Patient stratification and visualisation (patpy env)
-│   ├── 6_reviewer_response_figures/              # Revision: snRNA-seq vs Xenium subtype cross-validation (R1.8)
+│   ├── 6_snRNAseq_vs_xenium/                     # Panel sufficiency, label transfer, snRNA-seq vs Xenium agreement
+│   ├── _shared/                                  # common.py, style.py: paths, donor codes, palettes (shared with the snRNA-seq repository)
 │   └── other_analysis/                           # Supplementary and exploratory analyses
-├── revision/                         # Revision (2026): spatial analyses added for the reviewers (see revision/README.md)
-│   ├── scripts/                      # numbered steps, same names as in the snRNA-seq repository
-│   ├── slurm/                        # SLURM submission files
-│   └── CATALOGUE.md                  # what each script does, inputs, outputs, where it is used
+├── slurm/                            # SLURM job files for the numbered scripts
+├── docs/                             # SPATIAL_SCRIPTS.md (how to run), SPATIAL_SCRIPTS_CATALOGUE.md (inputs, outputs, panels)
 ├── src/
 │   └── pd_analysis/                  # Helper Python modules (formatting, plotting)
 ├── nf-core/                          # Nextflow pipeline for NicheCompass spatial domain inference
@@ -57,7 +56,7 @@ This repository contains the full analysis code, notebooks, and pipeline configu
 
 ## Analysis workflow
 
-The analysis is divided into four main steps:
+The analysis is organised by question. Each folder holds the notebooks of the first analysis round and the numbered scripts added during the revision for the same question (`NN_name.py`). The numbered scripts are steps of the shared pipeline: the same files, with the same step numbers, are in the snRNA-seq repository, [Moldia/PD_striatial_scRNAseq](https://github.com/Moldia/PD_striatial_scRNAseq). That repository holds the full pipeline and its `docs/FIGURE_TO_CODE.md`, which maps every figure panel to its code, including the notebooks below. How to run the scripts: [`docs/SPATIAL_SCRIPTS.md`](docs/SPATIAL_SCRIPTS.md).
 
 ### 1. Data formatting and cell type annotation
 `notebooks/1_formatting_and_clustering/`
@@ -71,6 +70,7 @@ The analysis is divided into four main steps:
 `notebooks/2_module_analysis_hotspot/`
 
 - **2** — Identification of co-expressed gene modules across all cells using [Hotspot](https://github.com/YosefLab/Hotspot)
+- **56** — Xenium module scores, PD vs control (Extended Data Fig. 3D)
 
 ### 3. Spatial domain analysis
 Spatial domains (niches) are inferred using two complementary approaches:
@@ -88,6 +88,12 @@ Spatial domains (niches) are inferred using two complementary approaches:
 - **7** — DEG by spatial domain
 - **8** — Cell type compositional analysis ([scCODA](https://github.com/theislab/scCODA))
 - **9** — Subclustering of astrocytes and microglia
+- **27a → 27** — Whole-section maps and regions of interest per sample (Extended Data Fig. 4A). `27a` also writes the spatial donor group of each replicate, which later steps read.
+- **50a → 50b** — Cell-class and domain composition per replicate, representative sections (a redraw of Fig. 1E–H; the published panels come from 3_3)
+- **64** — Astrocyte and microglia subtype fractions in grey matter, PD vs control per region (Fig. 2D, 3D)
+- **32a, 32c** — Distance of glial states to the nearest vessel cell (Extended Data Fig. 6F–K)
+- **21** — Does the lateral-ventricle domain explain the caudate UPR calls?
+- **60** — Export of the manuscript colour maps (cell classes, subtypes, domains, groups)
 
 ### 5. Patient representation and visualisation
 `notebooks/5_patient_representation_&_visualization/`
@@ -96,20 +102,22 @@ Spatial domains (niches) are inferred using two complementary approaches:
 
 - **5_0** — Sample-level representation and patient stratification using [GloScope](https://github.com/epurdom/GloScope) (via [patpy](https://github.com/theislab/patpy)). Computes pairwise sample distances from cell-level PCA embeddings, embeds samples in UMAP space, and benchmarks which covariates (disease status, Braak stage, Lewy body burden, technical) explain inter-patient variation.
 - **5_1** — Cell type compositional analysis and differential gene expression between PD and control, stratified by striatal region (caudate vs putamen). Uses CLR-transformed abundances with Mann-Whitney U tests and Cohen's d effect sizes; includes marker gene dot plots for annotated cell type levels.
+- **19b** — Sources of variation between samples (Extended Data Fig. 8F–G)
+- **44a → 44b** — Spatial donor groups with and without neurons; neuronal composition by group (Extended Data Fig. 7D–F)
+- **45** — PD enrichment in the spatial donor groups (Fisher, GEE, donor-level permutation; Extended Data Fig. 8E)
+- **53** — Fig. 4B (spatial groups by PD status and sex) and the snRNA-seq group panels 4F–G
 - **5_2** — Gene co-expression module scoring and spatial autocorrelation (Moran's I). Identifies which pre-computed Hotspot modules are dysregulated in PD across cell types and quantifies their spatial clustering within tissue sections.
 
-### 6. Revision (2026)
+### 6. snRNA-seq vs Xenium
+`notebooks/6_snRNAseq_vs_xenium/`
 
-The revised manuscript adds spatial analyses requested by the reviewers:
-- spatial donor-group sources of variation and PD enrichment;
-- whole-section maps;
-- distances of glial states to vessels;
-- neurons in the sample representation;
-- grey-matter subtype composition (Fig. 2D, 3D);
-- Xenium panel sufficiency and snRNA-seq → Xenium label transfer;
-- snRNA-seq vs Xenium frequency agreement.
+- **6_1** — Glial subtype proportions in snRNA-seq vs Xenium for the 20 donors profiled with both. It writes the cross-validation tables that steps 10 and 63 read.
+- **6_xenium_panel_sufficiency_run** — First classifier test of the 366-gene panel; writes the panel gene list that `26a` reads
+- **26a, 26b, 26c** — Is the panel enough to resolve the snRNA-seq subpopulations? snRNA-seq → Xenium label transfer compared with the independent Xenium annotation (Response Figure 7)
+- **63** — Agreement of subtype frequencies between the modalities (Extended Data Fig. 6E, 7K)
+- **48, 49a → 49b** — Cell numbers per class in both modalities and the snRNA-seq overview panels (Fig. 1B–D)
 
-The code is in [`revision/`](revision/README.md), and the cross-validation notebook is in `notebooks/6_reviewer_response_figures/`. The full revision pipeline is in the companion snRNA-seq repository, [Moldia/PD_striatial_scRNAseq](https://github.com/Moldia/PD_striatial_scRNAseq). Its `docs/FIGURE_TO_CODE.md` maps every figure panel, including those made by the notebooks of this repository, to its code. Donor labels in the published code come from a private key (`config/donor_codes.tsv`, not in git; see `docs/DONOR_IDS.md` there).
+`notebooks/_shared/` holds `common.py` and `style.py`. The numbered scripts import them, and each other, through one `sys.path` line at their top, so they run from any folder. Donor labels come from a private key, `config/donor_codes.tsv`, which is not in git (see `docs/DONOR_IDS.md` in the snRNA-seq repository).
 
 Spatial donor groups (Fig. 4A) are the Leiden clusters of the GloScope representation: 0 = Homeostatic 1, 1 = Reactive, 2 = Homeostatic 2, 3 = UPR-high.
 
