@@ -14,12 +14,12 @@ This repository contains the full analysis code, notebooks, and pipeline configu
 |---|---|
 | Technology | 10x Genomics Xenium |
 | Tissue | Human striatum (postmortem) |
-| Samples | 48 total (24 PD, 24 Control) |
+| Samples | 48 tissue sections = 24 donors × caudate and putamen: 12 PD, 8 controls, 4 controls with Alzheimer's co-pathology (N1–N4; excluded from PD vs control comparisons) |
 | Slides | 16 (3 samples/slide) |
-| Sex | PD: 8F / 16M · Control: 12F / 12M |
-| Cohorts | NIH (n=6), Harvard (n=42) |
-| Age range | 58 – >90 years |
-| Gene panel | Human Brain Panel + 100 custom genes (~300 genes total) |
+| Sex (donors) | PD: 4F / 8M · Control: 3F / 5M · N1–N4: 3F / 1M |
+| Cohorts | NIH (3 donors, 6 sections), Harvard (21 donors, 42 sections) |
+| Age range | 58 – ≥90 years (one control donor aged 25) |
+| Gene panel | Xenium Human Brain panel (266 genes) + 100 custom genes = 366 genes (Supplementary Table 19) |
 
 ---
 
@@ -32,7 +32,12 @@ This repository contains the full analysis code, notebooks, and pipeline configu
 │   ├── 2_module_analysis_hotspot/                # Gene module analysis (Hotspot)
 │   ├── 4_integration_of_analysis/               # Spatial domains, DEG, neighbourhood enrichment, composition
 │   ├── 5_patient_representation_&_visualization/ # Patient stratification and visualisation (patpy env)
+│   ├── 6_reviewer_response_figures/              # Revision: snRNA-seq vs Xenium subtype cross-validation (R1.8)
 │   └── other_analysis/                           # Supplementary and exploratory analyses
+├── revision/                         # Revision (2026): spatial analyses added for the reviewers (see revision/README.md)
+│   ├── scripts/                      # numbered steps, same names as in the snRNA-seq repository
+│   ├── slurm/                        # SLURM submission files
+│   └── CATALOGUE.md                  # what each script does, inputs, outputs, where it is used
 ├── src/
 │   └── pd_analysis/                  # Helper Python modules (formatting, plotting)
 ├── nf-core/                          # Nextflow pipeline for NicheCompass spatial domain inference
@@ -93,6 +98,21 @@ Spatial domains (niches) are inferred using two complementary approaches:
 - **5_1** — Cell type compositional analysis and differential gene expression between PD and control, stratified by striatal region (caudate vs putamen). Uses CLR-transformed abundances with Mann-Whitney U tests and Cohen's d effect sizes; includes marker gene dot plots for annotated cell type levels.
 - **5_2** — Gene co-expression module scoring and spatial autocorrelation (Moran's I). Identifies which pre-computed Hotspot modules are dysregulated in PD across cell types and quantifies their spatial clustering within tissue sections.
 
+### 6. Revision (2026)
+
+The revised manuscript adds spatial analyses requested by the reviewers:
+- spatial donor-group sources of variation and PD enrichment;
+- whole-section maps;
+- distances of glial states to vessels;
+- neurons in the sample representation;
+- grey-matter subtype composition (Fig. 2D, 3D);
+- Xenium panel sufficiency and snRNA-seq → Xenium label transfer;
+- snRNA-seq vs Xenium frequency agreement.
+
+The code is in [`revision/`](revision/README.md), and the cross-validation notebook is in `notebooks/6_reviewer_response_figures/`. The full revision pipeline is in the companion snRNA-seq repository, [Moldia/PD_striatial_scRNAseq](https://github.com/Moldia/PD_striatial_scRNAseq). Its `docs/FIGURE_TO_CODE.md` maps every figure panel, including those made by the notebooks of this repository, to its code. Donor labels in the published code come from a private key (`config/donor_codes.tsv`, not in git; see `docs/DONOR_IDS.md` there).
+
+Spatial donor groups (Fig. 4A) are the Leiden clusters of the GloScope representation: 0 = Homeostatic 1, 1 = Reactive, 2 = Homeostatic 2, 3 = UPR-high.
+
 ---
 
 ## Getting started
@@ -135,7 +155,7 @@ adata_annotated_modules_domains_sparse.h5ad
 
 Raw Xenium output files and processed AnnData objects will be made publicly available upon acceptance of the manuscript. Links to the data repositories (GEO / Zenodo) will be added here at that point.
 
-> **Data links will be included on acceptance.**
+> **Data links will be included on acceptance.** The links are in the Data availability statement of the paper: processed and annotated Xenium AnnData objects and a KaroSpace viewer on Zenodo, and raw Xenium outputs in the Zenodo records of Barba-Reyes et al. and Garma et al.
 
 ---
 

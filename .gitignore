@@ -9,3 +9,15 @@ results
 .claude/
 __pycache__/
 *.pyc
+# added for the revision code (2026)
+config/donor_codes.tsv
+revision/results/
+revision/figures/
+revision/logs/
+revision/env/fonts/
+notebooks/6_reviewer_response_figures/*.pdf
+notebooks/6_reviewer_response_figures/*.csv
+notebooks/6_reviewer_response_figures/_scratch/*.txt
+notebooks/6_reviewer_response_figures/_scratch/*.png
+notebooks/6_reviewer_response_figures/_scratch/*.pdf
+notebooks/6_reviewer_response_figures/_scratch/*.csv
