@@ -1,2 +1,3 @@
 from .format import format_xenium_adata_2023_parquet,format_background,keep_distance
 from .plot import map_of_clusters
+from .composition import harmonize_labels, compute_subtype_proportions
