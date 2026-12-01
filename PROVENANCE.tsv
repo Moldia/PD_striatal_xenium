@@ -9,7 +9,7 @@ notebooks/6_reviewer_response_figures/_scratch/run_dev_sc_leiden.sbatch	st_explo
 notebooks/6_reviewer_response_figures/_scratch/run_execute_notebook.sbatch	st_exploration/PD_striatal_xenium/notebooks/6_reviewer_response_figures/_scratch/run_execute_notebook.sbatch	ed020c44af9801c5cf78402e4716d0f9	ed020c44af9801c5cf78402e4716d0f9	verbatim copy
 notebooks/6_reviewer_response_figures/_scratch/run_prototype.sbatch	st_exploration/PD_striatal_xenium/notebooks/6_reviewer_response_figures/_scratch/run_prototype.sbatch	1b47e4f539da8550ab40fe3f9833adfd	1b47e4f539da8550ab40fe3f9833adfd	verbatim copy
 notebooks/other_analysis/dep4_3_svg_analysis.ipynb	st_exploration/dep_spatial/dep4_3_svg_analysis.ipynb	add6c71559e2c3b123ae4f377d1ffdaf	fb8fc3faf3f076d69b45a3eb178fd8ed	outputs stripped (raw donor IDs in outputs)
-revision/scripts/common.py	revision/scripts/common.py	44353643cc46619fad078cf13ca049ca	1e86c4f51357cccf2f0647332cd5bf43	ANON_DONOR_IDS literal -> loaded from private key; raw() added; manual text patch; manual text patch
+revision/scripts/common.py	revision/scripts/common.py	44353643cc46619fad078cf13ca049ca	cb5f1d3334521625136cb4c3fef0492c	ANON_DONOR_IDS literal -> loaded from private key; raw() added; manual text patch; manual text patch; 1 journal/manuscript-number mention(s) -> neutral wording (cited as preprint)
 revision/scripts/style.py	revision/scripts/style.py	a9cdf8c5fd4266d311932bfd76b340b2	a9cdf8c5fd4266d311932bfd76b340b2	verbatim copy
 revision/scripts/19b_xenium_sources_of_variation_v2.py	revision/scripts/19b_xenium_sources_of_variation_v2.py	6de596196ea059a62d8ae2d4aa9dfa37	6de596196ea059a62d8ae2d4aa9dfa37	verbatim copy
 revision/scripts/27a_spatial_prepare.py	revision/scripts/27a_spatial_prepare.py	d5cc33d38b10a28267f696ea93c471f8	d5cc33d38b10a28267f696ea93c471f8	verbatim copy
@@ -21,7 +21,7 @@ revision/scripts/45_spatial_group_pd_enrichment.py	revision/scripts/45_spatial_g
 revision/scripts/50a_xenium_domains_prepare.py	revision/scripts/50a_xenium_domains_prepare.py	cc36f4e4f23d9b8636570174c7fe530c	cc36f4e4f23d9b8636570174c7fe530c	verbatim copy
 revision/scripts/50b_fig1fgh_figure.py	revision/scripts/50b_fig1fgh_figure.py	20b0c666821a88a4f38daa7e47db6d68	20b0c666821a88a4f38daa7e47db6d68	verbatim copy
 revision/scripts/56_ed3d_xenium_modules_pd_vs_control.py	revision/scripts/56_ed3d_xenium_modules_pd_vs_control.py	bb78fcd5e6feef995d820cefdd5c8aa3	bb78fcd5e6feef995d820cefdd5c8aa3	verbatim copy
-revision/scripts/64_fig2d_3d_xenium_gm_composition.py	revision/scripts/64_fig2d_3d_xenium_gm_composition.py	c40767729e30a7ac4b0e9ee438c3924f	c40767729e30a7ac4b0e9ee438c3924f	verbatim copy
+revision/scripts/64_fig2d_3d_xenium_gm_composition.py	revision/scripts/64_fig2d_3d_xenium_gm_composition.py	c40767729e30a7ac4b0e9ee438c3924f	86ed4dbe3eb8f78fd995ebe5edee8e72	1 journal/manuscript-number mention(s) -> neutral wording (cited as preprint)
 revision/scripts/21_ventricle_niche.py	revision/scripts/21_ventricle_niche.py	8e3a47c20f9df78dd84399ae32562ba3	d61dd5880ccb4edf28c16a0bb268a8ef	1 raw-ID literal(s) -> raw('code'); 4 raw ID(s) in comments/docstrings/text -> manuscript code
 revision/scripts/26a_panel_sufficiency_snrna.py	revision/scripts/26a_panel_sufficiency_snrna.py	e429e78bd68b68eb82ec1274f80e47de	e429e78bd68b68eb82ec1274f80e47de	verbatim copy
 revision/scripts/26b_panel_transfer_xenium.py	revision/scripts/26b_panel_transfer_xenium.py	b49573f32f01d5be2493d1f0539c6bc8	b49573f32f01d5be2493d1f0539c6bc8	verbatim copy
@@ -41,6 +41,7 @@ revision/slurm/63b_lt_menon.sbatch	revision/slurm/63b_lt_menon.sbatch	409e5b8af6
 revision/slurm/63c_lt_downstream.sbatch	revision/slurm/63c_lt_downstream.sbatch	132abed9aaecb7480ef0d345ec85a97b	132abed9aaecb7480ef0d345ec85a97b	verbatim copy
 revision/sc_exploration_panel_checks/6_xenium_panel_sufficiency_run.py	sc_exploration/6_xenium_panel_sufficiency_run.py	eae5976ce2deee2454d12cf822b9ab89	eae5976ce2deee2454d12cf822b9ab89	verbatim copy
 revision/sc_exploration_panel_checks/6_xenium_panel_sufficiency.sbatch	sc_exploration/6_xenium_panel_sufficiency.sbatch	05c9b9d97491f11e4821414a2d37d3b7	05c9b9d97491f11e4821414a2d37d3b7	verbatim copy
-README.md	/ictstr01/home/icb/sergio.salas/notebooks/pd_repos_integration/_docs/xe/README.md	36976220329339b0154a10009d098321	36976220329339b0154a10009d098321	verbatim copy
+LICENSE	/ictstr01/home/icb/sergio.salas/notebooks/pd_repos_integration/_docs/xe/LICENSE	6ecefd833d892ce579d58aea7aa32d38	6ecefd833d892ce579d58aea7aa32d38	verbatim copy
+README.md	/ictstr01/home/icb/sergio.salas/notebooks/pd_repos_integration/_docs/xe/README.md	f980448b3bcde052abcb3b271c7cce5d	f980448b3bcde052abcb3b271c7cce5d	verbatim copy
 config/donor_codes.example.tsv	/ictstr01/home/icb/sergio.salas/notebooks/pd_repos_integration/_docs/xe/config/donor_codes.example.tsv	179a7551d50dc9b6e08306b8a719b549	179a7551d50dc9b6e08306b8a719b549	verbatim copy
 revision/README.md	/ictstr01/home/icb/sergio.salas/notebooks/pd_repos_integration/_docs/xe/revision/README.md	3c8976425fe8d0a8a3bb20ea59d41f3d	3c8976425fe8d0a8a3bb20ea59d41f3d	verbatim copy
